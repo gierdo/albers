@@ -1,0 +1,8 @@
+{
+  "app": "pnpm exec tsx bin/app.ts",
+  "watch": {
+    "include": ["bin/**", "lib/**", "config/**"],
+    "exclude": ["node_modules", "cdk.out", "test"]
+  },
+  "output": "cdk.out"
+}

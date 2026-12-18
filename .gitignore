@@ -1,0 +1,13 @@
+# Build output
+build/
+dist/
+
+# Node / frontend
+node_modules/
+playwright-report/
+test-results/
+
+infra/config/*.toml
+!infra/config/example.toml
+infra/cdk.out/
+infra/iam/*.rendered.json

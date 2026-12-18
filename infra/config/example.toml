@@ -1,0 +1,8 @@
+[hosted_zone]
+name = "example.com"
+id = "Z0123456789ABCDEFGHIJ"
+
+[site]
+subdomain = "app"
+enable_waf = false
+log_retention_days = 30

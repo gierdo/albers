@@ -1,0 +1,26 @@
+{
+  "name": "mondrian-infra",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "synth": "cdk synth",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "smoke": "tsx scripts/smoke.ts",
+    "render-policy": "tsx scripts/render-execution-policy.ts"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.279.0",
+    "cdk-nag": "^2.38.2",
+    "constructs": "^10.8.1",
+    "smol-toml": "^1.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "aws-cdk": "^2.1151.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
