@@ -3,7 +3,7 @@ import { Template } from 'aws-cdk-lib/assertions';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { InfraConfig } from '../lib/config.js';
-import { MondrianStack } from '../lib/mondrian-stack.js';
+import { AlbersStack } from '../lib/albers-stack.js';
 
 const CONFIG: InfraConfig = {
   hostedZone: { name: 'example.com', id: 'Z0123456789ABCDEFGHIJ' },
@@ -71,7 +71,7 @@ describe('CloudFormation execution policy', () => {
   it.each([false, true])('covers every service used by the synthesized template (enableWaf=%s)', (enableWaf) => {
     const app = new App();
     const config: InfraConfig = { ...CONFIG, site: { ...CONFIG.site, enableWaf } };
-    const stack = new MondrianStack(app, 'PolicyStack', { config, env: { region: 'us-east-1' } });
+    const stack = new AlbersStack(app, 'PolicyStack', { config, env: { region: 'us-east-1' } });
     const template = Template.fromStack(stack).toJSON() as unknown as SynthesizedTemplate;
     const types = new Set(Object.values(template.Resources).map((resource) => resource.Type));
     expect(types.size).toBeGreaterThan(0);

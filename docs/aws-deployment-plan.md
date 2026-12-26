@@ -4,7 +4,7 @@ Status: revision 4, addresses review r3 (changes_requested). Pending re-review.
 
 ## Goal
 
-Host the static Mondrian web app (`pnpm build` output in `dist/`) on AWS with
+Host the static Albers web app (`pnpm build` output in `dist/`) on AWS with
 infrastructure defined in code (AWS CDK, TypeScript). Optimize for cost,
 maintainability and security. A Route 53 public hosted zone already exists and
 is referenced, not created.
@@ -50,7 +50,7 @@ user -> Route 53 (A/AAAA alias app.<zone>, existing zone)
 ## Context configuration (validated at startup)
 
 Configuration comes from a TOML file, not CDK context. The path is the
-`MONDRIAN_CONFIG` environment variable (relative to the current directory) when
+`ALBERS_CONFIG` environment variable (relative to the current directory) when
 set, otherwise `infra/config/prod.toml`. `infra/config/example.toml` is the
 committed template; real configuration files are gitignored.
 
@@ -235,7 +235,7 @@ create, update, describe and delete coverage, since rollback and replacement
 exercise all of them:
 
 - CloudFormation: the stack's change set and stack operations, scoped to the
-  `MondrianStack` stack ARN.
+  `AlbersStack` stack ARN.
 - IAM: create, update, delete, get and tag roles, and manage their managed
   policy attachments (attach and detach) and inline policies (`iam:PutRolePolicy`,
   `iam:GetRolePolicy`, `iam:DeleteRolePolicy`, `iam:ListRolePolicies`), on roles
@@ -271,11 +271,11 @@ equivalent statement, and at least one action for every service in the
 synthesized template). IAM Access Analyzer validation of the policy is still
 required at implementation time. The policy scopes S3 to the site and log
 bucket name prefixes and Lambda, IAM and CloudWatch Logs to the
-`MondrianStack` prefix. The committed template contains the placeholder
+`AlbersStack` prefix. The committed template contains the placeholder
 `${HOSTED_ZONE_ID}` for the Route 53 hosted zone, not a real zone ID. Operators
 generate the customer-managed policy document with `pnpm render-policy`, which
 substitutes the zone ID from the config file. The optional WAFv2 WebACL
-statement covers the `MondrianStack-*` CloudFront-scope WebACL ARNs and is
+statement covers the `AlbersStack-*` CloudFront-scope WebACL ARNs and is
 used only when `enable_waf = true`; WebACL names are CloudFormation-generated,
 so their prefix is inferred and must be confirmed at implementation time. CloudFront and ACM use
 `"Resource": "*"` because their create calls cannot be scoped by resource
@@ -291,10 +291,10 @@ creation cannot be limited by name.
    the zone ID substituted for the `${HOSTED_ZONE_ID}` placeholder). Create the
    customer-managed policy from that rendered file, then run
    `cdk bootstrap aws://<account>/us-east-1 --cloudformation-execution-policies <policy-arn>`,
-   once per account. If the stack is renamed, update the `MondrianStack`
+   once per account. If the stack is renamed, update the `AlbersStack`
    prefixes in the template first.
 3. `pnpm build` at the repo root.
-4. `cd infra && pnpm exec cdk diff` (with `MONDRIAN_CONFIG` set or `config/prod.toml` in place)
+4. `cd infra && pnpm exec cdk diff` (with `ALBERS_CONFIG` set or `config/prod.toml` in place)
 5. `pnpm exec cdk deploy`
 6. Run the deployed-site smoke test (below).
 
@@ -333,7 +333,7 @@ zero on any failure:
 
 - Code in `infra/`, a separate pnpm project with its own `package.json` and
   lockfile, so the web app toolchain is unaffected.
-- One stack: `MondrianStack`. Typed props. No hard-coded account IDs.
+- One stack: `AlbersStack`. Typed props. No hard-coded account IDs.
 - Tests (vitest in `infra/`, run with `pnpm test`) use the CDK assertions
   module and check: bucket public access block, `enforceSSL`, encryption,
   OAC present, TLS version, response headers policy values, the CSP string,

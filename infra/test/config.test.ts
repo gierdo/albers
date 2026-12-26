@@ -16,7 +16,7 @@ subdomain = "app"
 const tempDirs: string[] = [];
 
 function tempDir(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'mondrian-config-'));
+  const dir = mkdtempSync(join(tmpdir(), 'albers-config-'));
   tempDirs.push(dir);
   return dir;
 }
@@ -120,13 +120,13 @@ describe('loadConfig', () => {
   });
 
   it('fails with a clear message when the file is missing', () => {
-    expect(() => loadConfig(join(tempDir(), 'missing.toml'))).toThrow(/Cannot read Mondrian config file .*missing\.toml/);
+    expect(() => loadConfig(join(tempDir(), 'missing.toml'))).toThrow(/Cannot read Albers config file .*missing\.toml/);
   });
 });
 
 describe('resolveConfigPath', () => {
-  it('uses MONDRIAN_CONFIG relative to the working directory', () => {
-    expect(resolveConfigPath({ MONDRIAN_CONFIG: 'config/example.toml' }, '/srv/infra')).toBe('/srv/infra/config/example.toml');
+  it('uses ALBERS_CONFIG relative to the working directory', () => {
+    expect(resolveConfigPath({ ALBERS_CONFIG: 'config/example.toml' }, '/srv/infra')).toBe('/srv/infra/config/example.toml');
   });
 
   it('falls back to config/prod.toml next to the infra package', () => {

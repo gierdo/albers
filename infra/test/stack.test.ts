@@ -4,16 +4,16 @@ import { AwsSolutionsChecks } from 'cdk-nag';
 import { describe, expect, it } from 'vitest';
 import type { InfraConfig } from '../lib/config.js';
 import { CSP_POLICY } from '../lib/csp.js';
-import { MondrianStack } from '../lib/mondrian-stack.js';
+import { AlbersStack } from '../lib/albers-stack.js';
 
 const CONFIG: InfraConfig = {
   hostedZone: { name: 'example.com', id: 'Z0123456789ABCDEFGHIJ' },
   site: { subdomain: 'app', domainName: 'app.example.com', enableWaf: false, logRetentionDays: 30 },
 };
 
-function createStack(options: { enableWaf?: boolean; logRetentionDays?: number } = {}): MondrianStack {
+function createStack(options: { enableWaf?: boolean; logRetentionDays?: number } = {}): AlbersStack {
   const app = new App();
-  return new MondrianStack(app, 'TestStack', {
+  return new AlbersStack(app, 'TestStack', {
     config: {
       hostedZone: CONFIG.hostedZone,
       site: {
@@ -44,7 +44,7 @@ interface DeploymentResource {
   readonly Properties: DeploymentProperties;
 }
 
-describe('MondrianStack', () => {
+describe('AlbersStack', () => {
   it('keeps both buckets private, encrypted and SSL-only', () => {
     const template = Template.fromStack(createStack());
     template.resourcePropertiesCountIs(
@@ -239,7 +239,7 @@ describe('MondrianStack', () => {
 
   it('reports no cdk-nag AwsSolutions errors', () => {
     const app = new App();
-    const stack = new MondrianStack(app, 'NagStack', {
+    const stack = new AlbersStack(app, 'NagStack', {
       config: CONFIG,
       env: { region: 'us-east-1' },
     });

@@ -14,13 +14,13 @@ import type { Construct } from 'constructs';
 import { CSP_ENFORCEMENT, CSP_HEADER_NAME, CSP_POLICY, PERMISSIONS_POLICY } from './csp.js';
 import type { InfraConfig } from './config.js';
 
-export interface MondrianStackProps extends StackProps {
+export interface AlbersStackProps extends StackProps {
   readonly config: InfraConfig;
 }
 
-/** Static Mondrian web app: private S3 origin, CloudFront, ACM and Route 53. */
-export class MondrianStack extends Stack {
-  constructor(scope: Construct, id: string, props: MondrianStackProps) {
+/** Static Albers web app: private S3 origin, CloudFront, ACM and Route 53. */
+export class AlbersStack extends Stack {
+  constructor(scope: Construct, id: string, props: AlbersStackProps) {
     super(scope, id, props);
     const { config } = props;
 
@@ -55,7 +55,7 @@ export class MondrianStack extends Stack {
     });
 
     const responseHeadersPolicy = new cloudfront.ResponseHeadersPolicy(this, 'ResponseHeadersPolicy', {
-      comment: 'Mondrian security headers',
+      comment: 'Albers security headers',
       securityHeadersBehavior: {
         contentTypeOptions: { override: true },
         frameOptions: { frameOption: cloudfront.HeadersFrameOption.DENY, override: true },
@@ -90,7 +90,7 @@ export class MondrianStack extends Stack {
         defaultAction: { allow: {} },
         visibilityConfig: {
           cloudWatchMetricsEnabled: true,
-          metricName: 'MondrianWebAcl',
+          metricName: 'AlbersWebAcl',
           sampledRequestsEnabled: true,
         },
         rules: [
@@ -106,7 +106,7 @@ export class MondrianStack extends Stack {
             },
             visibilityConfig: {
               cloudWatchMetricsEnabled: true,
-              metricName: 'MondrianCommonRuleSet',
+              metricName: 'AlbersCommonRuleSet',
               sampledRequestsEnabled: true,
             },
           },
@@ -115,7 +115,7 @@ export class MondrianStack extends Stack {
     }
 
     const distribution = new cloudfront.Distribution(this, 'Distribution', {
-      comment: `Mondrian - ${config.site.domainName}`,
+      comment: `Albers - ${config.site.domainName}`,
       defaultBehavior: {
         origin: origins.S3BucketOrigin.withOriginAccessControl(siteBucket),
         viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,

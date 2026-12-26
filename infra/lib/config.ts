@@ -24,12 +24,12 @@ const DEFAULT_CONFIG_PATH = fileURLToPath(new URL('../config/prod.toml', import.
 const HOSTED_ZONE_ID = /^Z[A-Z0-9]{10,32}$/;
 const DNS_LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
-/** Resolve the config file: MONDRIAN_CONFIG (relative to cwd) or infra/config/prod.toml. */
+/** Resolve the config file: ALBERS_CONFIG (relative to cwd) or infra/config/prod.toml. */
 export function resolveConfigPath(
   env: NodeJS.ProcessEnv = process.env,
   cwd: string = process.cwd(),
 ): string {
-  const fromEnv = env.MONDRIAN_CONFIG;
+  const fromEnv = env.ALBERS_CONFIG;
   return fromEnv ? resolve(cwd, fromEnv) : DEFAULT_CONFIG_PATH;
 }
 
@@ -39,8 +39,8 @@ export function loadConfig(path: string = resolveConfigPath()): InfraConfig {
     text = readFileSync(path, 'utf8');
   } catch (error) {
     throw new Error(
-      `Cannot read Mondrian config file "${path}": ${errorMessage(error)}. ` +
-        'Set MONDRIAN_CONFIG or create the file (see config/example.toml).',
+      `Cannot read Albers config file "${path}": ${errorMessage(error)}. ` +
+        'Set ALBERS_CONFIG or create the file (see config/example.toml).',
     );
   }
   return parseConfig(text, path);
@@ -51,7 +51,7 @@ export function parseConfig(text: string, source = '<inline>'): InfraConfig {
   try {
     raw = parse(text);
   } catch (error) {
-    throw new Error(`Invalid TOML in Mondrian config (${source}): ${errorMessage(error)}`);
+    throw new Error(`Invalid TOML in Albers config (${source}): ${errorMessage(error)}`);
   }
 
   const root = asTable(raw, 'root', source);
@@ -89,7 +89,7 @@ function errorMessage(error: unknown): string {
 }
 
 function fail(source: string, message: string): never {
-  throw new Error(`Invalid Mondrian config (${source}): ${message}`);
+  throw new Error(`Invalid Albers config (${source}): ${message}`);
 }
 
 function required(table: Record<string, unknown>, key: string, where: string, source: string): unknown {

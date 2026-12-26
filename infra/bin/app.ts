@@ -2,13 +2,13 @@
 import { App, Aspects } from 'aws-cdk-lib';
 import { AwsSolutionsChecks } from 'cdk-nag';
 import { loadConfig } from '../lib/config.js';
-import { MondrianStack } from '../lib/mondrian-stack.js';
+import { AlbersStack } from '../lib/albers-stack.js';
 
 // Load and validate configuration before creating any construct.
 const config = loadConfig();
 
 const app = new App();
-new MondrianStack(app, 'MondrianStack', {
+new AlbersStack(app, 'AlbersStack', {
   config,
   env: { region: 'us-east-1' },
 });

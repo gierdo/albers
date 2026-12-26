@@ -2,7 +2,7 @@
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "MondrianStackOperations",
+      "Sid": "AlbersStackOperations",
       "Effect": "Allow",
       "Action": [
         "cloudformation:CreateStack",
@@ -23,7 +23,7 @@
         "cloudformation:TagResource",
         "cloudformation:UntagResource"
       ],
-      "Resource": "arn:aws:cloudformation:us-east-1:*:stack/MondrianStack/*"
+      "Resource": "arn:aws:cloudformation:us-east-1:*:stack/AlbersStack/*"
     },
     {
       "Sid": "SiteAndLogBuckets",
@@ -49,8 +49,8 @@
         "s3:PutBucketTagging"
       ],
       "Resource": [
-        "arn:aws:s3:::mondrianstack-sitebucket*",
-        "arn:aws:s3:::mondrianstack-logbucket*"
+        "arn:aws:s3:::albersstack-sitebucket*",
+        "arn:aws:s3:::albersstack-logbucket*"
       ]
     },
     {
@@ -133,7 +133,7 @@
         "lambda:AddPermission",
         "lambda:RemovePermission"
       ],
-      "Resource": "arn:aws:lambda:us-east-1:*:function:MondrianStack-*"
+      "Resource": "arn:aws:lambda:us-east-1:*:function:AlbersStack-*"
     },
     {
       "Sid": "DeploymentLayers",
@@ -144,7 +144,7 @@
         "lambda:DeleteLayerVersion",
         "lambda:ListLayerVersions"
       ],
-      "Resource": "arn:aws:lambda:us-east-1:*:layer:MondrianStack-*"
+      "Resource": "arn:aws:lambda:us-east-1:*:layer:AlbersStack-*"
     },
     {
       "Sid": "StackRoles",
@@ -166,7 +166,7 @@
         "iam:DeleteRolePolicy",
         "iam:ListRolePolicies"
       ],
-      "Resource": "arn:aws:iam::*:role/MondrianStack-*"
+      "Resource": "arn:aws:iam::*:role/AlbersStack-*"
     },
     {
       "Sid": "PassStackRolesToLambda",
@@ -174,7 +174,7 @@
       "Action": [
         "iam:PassRole"
       ],
-      "Resource": "arn:aws:iam::*:role/MondrianStack-*",
+      "Resource": "arn:aws:iam::*:role/AlbersStack-*",
       "Condition": {
         "StringEquals": {
           "iam:PassedToService": "lambda.amazonaws.com"
@@ -194,8 +194,8 @@
         "logs:ListTagsForResource"
       ],
       "Resource": [
-        "arn:aws:logs:us-east-1:*:log-group:/aws/lambda/MondrianStack-*",
-        "arn:aws:logs:us-east-1:*:log-group:/aws/lambda/MondrianStack-*:*"
+        "arn:aws:logs:us-east-1:*:log-group:/aws/lambda/AlbersStack-*",
+        "arn:aws:logs:us-east-1:*:log-group:/aws/lambda/AlbersStack-*:*"
       ]
     },
     {
@@ -210,7 +210,7 @@
         "wafv2:UntagResource",
         "wafv2:ListTagsForResource"
       ],
-      "Resource": "arn:aws:wafv2:us-east-1:*:global/webacl/MondrianStack-*/*"
+      "Resource": "arn:aws:wafv2:us-east-1:*:global/webacl/AlbersStack-*/*"
     }
   ]
 }
