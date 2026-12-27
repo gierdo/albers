@@ -32,7 +32,9 @@ export const CSP_POLICY = [
 
 /** The CSP header name for a rollout stage. */
 export function cspHeaderName(enforcement: CspEnforcement): string {
-  return enforcement === 'enforce' ? 'Content-Security-Policy' : 'Content-Security-Policy-Report-Only';
+  return enforcement === 'enforce'
+    ? 'Content-Security-Policy'
+    : 'Content-Security-Policy-Report-Only';
 }
 
 export const CSP_HEADER_NAME = cspHeaderName(CSP_ENFORCEMENT);

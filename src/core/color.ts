@@ -50,9 +50,5 @@ export function rgbToHsv(r: number, g: number, b: number): Hsv {
  * Channels are expected in [0, 1]; the result is in [0, 1].
  */
 export function luminance(r: number, g: number, b: number): number {
-  return (
-    REC709_COEFFICIENTS[0] * r +
-    REC709_COEFFICIENTS[1] * g +
-    REC709_COEFFICIENTS[2] * b
-  );
+  return REC709_COEFFICIENTS[0] * r + REC709_COEFFICIENTS[1] * g + REC709_COEFFICIENTS[2] * b;
 }

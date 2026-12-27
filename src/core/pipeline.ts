@@ -17,13 +17,7 @@ export function renderPreviewResult(
       items: [],
     };
   }
-  const buckets = bucketize(
-    image,
-    opts.mode,
-    opts.hueBins,
-    opts.brightnessBins,
-    progress,
-  );
+  const buckets = bucketize(image, opts.mode, opts.hueBins, opts.brightnessBins, progress);
   const items = aggregate(buckets);
   return { raster: render(items, opts.shape, width, height), items };
 }
@@ -60,10 +54,6 @@ export function renderOutputResult(
  * Bucket modes work with every shape; Hue Spectrum uses its continuous
  * renderer. Only the preview is scaled.
  */
-export function renderOutput(
-  image: RgbImage,
-  opts: RenderOptions,
-  progress?: ProgressFn,
-): Raster {
+export function renderOutput(image: RgbImage, opts: RenderOptions, progress?: ProgressFn): Raster {
   return renderOutputResult(image, opts, progress).raster;
 }

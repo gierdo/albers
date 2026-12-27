@@ -1,19 +1,8 @@
 import './styles.css';
-import type {
-  Mode,
-  Raster,
-  RenderOptions,
-  RgbImage,
-  Shape,
-  SpectrumShape,
-} from './core/types';
+import type { Mode, Raster, RenderOptions, RgbImage, Shape, SpectrumShape } from './core/types';
 import { exportRaster, type ExportFormat } from './io/exporter';
 import { loadImage } from './io/loader';
-import {
-  BUCKET_SHAPE_OPTIONS,
-  createLayout,
-  SPECTRUM_SHAPE_OPTIONS,
-} from './ui/layout';
+import { BUCKET_SHAPE_OPTIONS, createLayout, SPECTRUM_SHAPE_OPTIONS } from './ui/layout';
 import { requestTransferables } from './worker/protocol';
 import type { RenderRequest, RequestKind, WorkerResponse } from './worker/protocol';
 

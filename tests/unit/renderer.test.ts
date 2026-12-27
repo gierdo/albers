@@ -237,15 +237,12 @@ describe('render', () => {
       1,
     ]);
     const raster = render(items, 'nested', 800, 600);
-    const expected = new Set(items.map(([color]) =>
-      (color[0] << 16) | (color[1] << 8) | color[2],
-    ));
+    const expected = new Set(items.map(([color]) => (color[0] << 16) | (color[1] << 8) | color[2]));
     const visible = new Set<number>();
 
     for (let offset = 0; offset < raster.data.length; offset += 4) {
-      const key = (raster.data[offset] << 16)
-        | (raster.data[offset + 1] << 8)
-        | raster.data[offset + 2];
+      const key =
+        (raster.data[offset] << 16) | (raster.data[offset + 1] << 8) | raster.data[offset + 2];
       if (expected.has(key)) visible.add(key);
     }
 
@@ -263,9 +260,8 @@ describe('render', () => {
     const raster = render(items, 'mondrian', 60, 40);
     const counts = new Map<number, number>();
     for (let offset = 0; offset < raster.data.length; offset += 4) {
-      const key = (raster.data[offset] << 16)
-        | (raster.data[offset + 1] << 8)
-        | raster.data[offset + 2];
+      const key =
+        (raster.data[offset] << 16) | (raster.data[offset + 1] << 8) | raster.data[offset + 2];
       counts.set(key, (counts.get(key) ?? 0) + 1);
     }
 
@@ -283,7 +279,11 @@ describe('render', () => {
       [[0, 255, 0], 1],
       [[0, 0, 255], 1],
     ];
-    for (const [width, height] of [[4, 1], [1, 4], [2, 2]] as const) {
+    for (const [width, height] of [
+      [4, 1],
+      [1, 4],
+      [2, 2],
+    ] as const) {
       const raster = render(items, 'mondrian', width, height);
       expect(raster.data).toHaveLength(width * height * 4);
       expect(render(items, 'mondrian', width, height).data).toEqual(raster.data);
@@ -305,19 +305,26 @@ describe('render', () => {
       allowed.add((color[0] << 16) | (color[1] << 8) | color[2]);
     }
     for (const [width, height] of [
-      [1, 1], [1, 7], [7, 1], [2, 3], [3, 2], [5, 4], [17, 9],
+      [1, 1],
+      [1, 7],
+      [7, 1],
+      [2, 3],
+      [3, 2],
+      [5, 4],
+      [17, 9],
     ] as const) {
       const area = width * height;
       const itemCount = Math.min(palette.length, area);
-      const items: Item[] = palette.slice(0, itemCount).map((color, index) => [
-        color,
-        Math.floor(area / itemCount) + (index < area % itemCount ? 1 : 0),
-      ]);
+      const items: Item[] = palette
+        .slice(0, itemCount)
+        .map((color, index) => [
+          color,
+          Math.floor(area / itemCount) + (index < area % itemCount ? 1 : 0),
+        ]);
       const raster = render(items, 'mondrian', width, height);
       for (let offset = 0; offset < raster.data.length; offset += 4) {
-        const key = (raster.data[offset] << 16)
-          | (raster.data[offset + 1] << 8)
-          | raster.data[offset + 2];
+        const key =
+          (raster.data[offset] << 16) | (raster.data[offset + 1] << 8) | raster.data[offset + 2];
         expect(allowed.has(key)).toBe(true);
         expect(raster.data[offset + 3]).toBe(255);
       }

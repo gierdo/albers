@@ -4,7 +4,9 @@ import { fileURLToPath } from 'node:url';
 
 const FIXTURES = fileURLToPath(new URL('../fixtures/', import.meta.url));
 
-test('shows the full spectrum with bucket boundaries, markers, and the selected color and count', async ({ page }) => {
+test('shows the full spectrum with bucket boundaries, markers, and the selected color and count', async ({
+  page,
+}) => {
   await page.goto('/');
   await page.locator('input[type=file]').setInputFiles(join(FIXTURES, 'solid.png'));
 
@@ -20,8 +22,14 @@ test('shows the full spectrum with bucket boundaries, markers, and the selected 
   await expect(spectrum).toHaveAttribute('data-mode', 'hue');
   await expect(verticalBoundaries).toHaveCount(7);
   await expect(horizontalBoundaries).toHaveCount(0);
-  expect(Number.parseFloat(await verticalBoundaries.first().evaluate((element) => (element as HTMLElement).style.left))).toBe(12.5);
-  const hueBackground = await spectrum.evaluate((element) => getComputedStyle(element).backgroundImage);
+  expect(
+    Number.parseFloat(
+      await verticalBoundaries.first().evaluate((element) => (element as HTMLElement).style.left),
+    ),
+  ).toBe(12.5);
+  const hueBackground = await spectrum.evaluate(
+    (element) => getComputedStyle(element).backgroundImage,
+  );
   expect(hueBackground).toContain('linear-gradient');
 
   // The solid image has one bucket; every other hue is still in the background.
@@ -30,7 +38,9 @@ test('shows the full spectrum with bucket boundaries, markers, and the selected 
   const marker = markers.first();
   const label = 'rgb(200, 60, 40) - 3072 pixels';
   await expect(marker).toHaveAttribute('aria-label', label);
-  expect(await marker.evaluate((element) => (element as HTMLElement).style.left)).toContain('2.0833%');
+  expect(await marker.evaluate((element) => (element as HTMLElement).style.left)).toContain(
+    '2.0833%',
+  );
 
   await marker.click();
   await expect(marker).toHaveAttribute('aria-pressed', 'true');
@@ -43,11 +53,16 @@ test('shows the full spectrum with bucket boundaries, markers, and the selected 
 
   const previousMarker = await marker.elementHandle();
   await page.getByLabel('Shape:').selectOption('bars');
-  await expect.poll(async () => {
-    if (!previousMarker) return false;
-    return previousMarker.evaluate((element) => element.isConnected);
-  }).toBe(false);
-  await expect(page.locator('.stat-marker[aria-pressed="true"]')).toHaveAttribute('aria-label', label);
+  await expect
+    .poll(async () => {
+      if (!previousMarker) return false;
+      return previousMarker.evaluate((element) => element.isConnected);
+    })
+    .toBe(false);
+  await expect(page.locator('.stat-marker[aria-pressed="true"]')).toHaveAttribute(
+    'aria-label',
+    label,
+  );
   await expect(page.locator('.stat-value')).toHaveText(label);
 
   await hueSlider.evaluate((element) => {
@@ -60,7 +75,9 @@ test('shows the full spectrum with bucket boundaries, markers, and the selected 
   await page.getByLabel('Grouping:').selectOption('brightness');
   await expect(spectrum).toHaveAttribute('data-mode', 'brightness');
   await expect(page.locator('.stat-achromatic')).toBeHidden();
-  expect(await spectrum.evaluate((element) => getComputedStyle(element).backgroundImage)).toContain('linear-gradient');
+  expect(await spectrum.evaluate((element) => getComputedStyle(element).backgroundImage)).toContain(
+    'linear-gradient',
+  );
   await expect(verticalBoundaries).toHaveCount(7);
   await expect(horizontalBoundaries).toHaveCount(0);
   await brightnessSlider.evaluate((element) => {
@@ -73,8 +90,14 @@ test('shows the full spectrum with bucket boundaries, markers, and the selected 
   await page.getByLabel('Grouping:').selectOption('hue_brightness');
   await expect(spectrum).toHaveAttribute('data-mode', 'hue_brightness');
   await expect(page.locator('.stat-achromatic')).toBeVisible();
-  expect(await spectrum.evaluate((element) => getComputedStyle(element).backgroundImage)).toContain('linear-gradient');
+  expect(await spectrum.evaluate((element) => getComputedStyle(element).backgroundImage)).toContain(
+    'linear-gradient',
+  );
   await expect(verticalBoundaries).toHaveCount(3);
   await expect(horizontalBoundaries).toHaveCount(1);
-  expect(Number.parseFloat(await horizontalBoundaries.first().evaluate((element) => (element as HTMLElement).style.top))).toBe(50);
+  expect(
+    Number.parseFloat(
+      await horizontalBoundaries.first().evaluate((element) => (element as HTMLElement).style.top),
+    ),
+  ).toBe(50);
 });

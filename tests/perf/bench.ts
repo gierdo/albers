@@ -83,59 +83,57 @@ function fmt(n: number): string {
 }
 
 describe('performance', () => {
-  it(
-    'benchmarks renderOutput for every bucket mode on a 12 MP image',
-    () => {
-      const image = makeImage();
-      // Brightness first: switching modes inside bucketize triggers a short V8
-      // deopt transient (two runs near 1.3 s) that would otherwise dominate
-      // brightness' median. Each mode still gets one warm-up and three runs.
-      const modes: readonly BucketMode[] = ['brightness', 'hue', 'hue_brightness'];
+  it('benchmarks renderOutput for every bucket mode on a 12 MP image', () => {
+    const image = makeImage();
+    // Brightness first: switching modes inside bucketize triggers a short V8
+    // deopt transient (two runs near 1.3 s) that would otherwise dominate
+    // brightness' median. Each mode still gets one warm-up and three runs.
+    const modes: readonly BucketMode[] = ['brightness', 'hue', 'hue_brightness'];
 
-      console.log(`\nimage: ${WIDTH}x${HEIGHT} = ${PIXELS.toLocaleString('en-US')} px\n`);
-      console.log('mode              bins   median ms   Mpx/s');
-      console.log('---------------------------------------------');
+    console.log(`\nimage: ${WIDTH}x${HEIGHT} = ${PIXELS.toLocaleString('en-US')} px\n`);
+    console.log('mode              bins   median ms   Mpx/s');
+    console.log('---------------------------------------------');
 
-      const timings = new Map<BucketMode, number>();
-      for (const mode of modes) {
-        const opts: RenderOptions = {
-          mode,
-          hueBins: BINS,
-          brightnessBins: BINS,
-          shape: 'bars',
-        };
-        const ms = bench(() => renderOutput(image, opts));
-        timings.set(mode, ms);
-        const label = mode.padEnd(16);
-        console.log(
-          `${label}  ${String(BINS).padStart(2)}   ${fmt(ms).padStart(9)}   ${fmt(mpxPerSecond(ms)).padStart(6)}`,
-        );
-      }
-
-      const stressMs = bench(() => bucketize(image, 'hue_brightness', 36, 16));
-      console.log(`\nbucketize hue_brightness 36x16: ${fmt(stressMs)} ms (${fmt(mpxPerSecond(stressMs))} Mpx/s)`);
-
-      const copyMs = (() => {
-        const start = performance.now();
-        const copy = image.data.slice();
-        const ms = performance.now() - start;
-        expect(copy.length).toBe(image.data.length);
-        return ms;
-      })();
+    const timings = new Map<BucketMode, number>();
+    for (const mode of modes) {
+      const opts: RenderOptions = {
+        mode,
+        hueBins: BINS,
+        brightnessBins: BINS,
+        shape: 'bars',
+      };
+      const ms = bench(() => renderOutput(image, opts));
+      timings.set(mode, ms);
+      const label = mode.padEnd(16);
       console.log(
-        `copy RgbImage (data.slice): ${fmt(copyMs)} ms (${(image.data.length / 1_000_000).toFixed(1)} MB)`,
+        `${label}  ${String(BINS).padStart(2)}   ${fmt(ms).padStart(9)}   ${fmt(mpxPerSecond(ms)).padStart(6)}`,
       );
+    }
 
-      const over = [...timings].filter(([, ms]) => ms > LIMIT_MS).map(([mode]) => mode);
-      console.log(
-        over.length === 0
-          ? `\nverdict: all modes under ${LIMIT_MS} ms`
-          : `\nverdict: ${over.join(', ')} over ${LIMIT_MS} ms -> propose the per-pixel cache as a follow-up`,
-      );
+    const stressMs = bench(() => bucketize(image, 'hue_brightness', 36, 16));
+    console.log(
+      `\nbucketize hue_brightness 36x16: ${fmt(stressMs)} ms (${fmt(mpxPerSecond(stressMs))} Mpx/s)`,
+    );
 
-      expect(image.data.length).toBe(PIXELS * 3);
-      for (const ms of timings.values()) expect(ms).toBeGreaterThan(0);
-    },
-    300_000,
-  );
+    const copyMs = (() => {
+      const start = performance.now();
+      const copy = image.data.slice();
+      const ms = performance.now() - start;
+      expect(copy.length).toBe(image.data.length);
+      return ms;
+    })();
+    console.log(
+      `copy RgbImage (data.slice): ${fmt(copyMs)} ms (${(image.data.length / 1_000_000).toFixed(1)} MB)`,
+    );
+
+    const over = [...timings].filter(([, ms]) => ms > LIMIT_MS).map(([mode]) => mode);
+    console.log(
+      over.length === 0
+        ? `\nverdict: all modes under ${LIMIT_MS} ms`
+        : `\nverdict: ${over.join(', ')} over ${LIMIT_MS} ms -> propose the per-pixel cache as a follow-up`,
+    );
+
+    expect(image.data.length).toBe(PIXELS * 3);
+    for (const ms of timings.values()) expect(ms).toBeGreaterThan(0);
+  }, 300_000);
 });

@@ -46,7 +46,9 @@ test.beforeAll(async () => {
       response.end();
       return;
     }
-    const filePath = normalize(join(DIST, decodeURIComponent(pathname === '/' ? '/index.html' : pathname)));
+    const filePath = normalize(
+      join(DIST, decodeURIComponent(pathname === '/' ? '/index.html' : pathname)),
+    );
     if (!filePath.startsWith(DIST)) {
       response.writeHead(403);
       response.end();
@@ -55,7 +57,10 @@ test.beforeAll(async () => {
     try {
       const body = await readFile(filePath);
       for (const [name, value] of Object.entries(headers)) response.setHeader(name, value);
-      response.setHeader('Content-Type', CONTENT_TYPES[extname(filePath)] ?? 'application/octet-stream');
+      response.setHeader(
+        'Content-Type',
+        CONTENT_TYPES[extname(filePath)] ?? 'application/octet-stream',
+      );
       response.writeHead(200);
       response.end(body);
     } catch {
@@ -119,7 +124,9 @@ test('the enforced CSP allows loading, re-rendering and saving a preview', async
 
   const beforeResize = await resultCanvasSize();
   await page.setViewportSize({ width: 720, height: 560 });
-  await expect.poll(async () => (await resultCanvasSize()).cssWidth).not.toBe(beforeResize.cssWidth);
+  await expect
+    .poll(async () => (await resultCanvasSize()).cssWidth)
+    .not.toBe(beforeResize.cssWidth);
   const afterResize = await resultCanvasSize();
   expect(afterResize.cssWidth).not.toBe(beforeResize.cssWidth);
   expect(afterResize.cssHeight).not.toBe(beforeResize.cssHeight);
@@ -135,7 +142,8 @@ test('the enforced CSP allows loading, re-rendering and saving a preview', async
 
   const violations = await page.evaluate(
     () =>
-      (window as unknown as { __cspViolations: Array<{ directive: string; blockedUri: string }> }).__cspViolations,
+      (window as unknown as { __cspViolations: Array<{ directive: string; blockedUri: string }> })
+        .__cspViolations,
   );
   expect(violations).toEqual([]);
   expect(consoleErrors).toEqual([]);

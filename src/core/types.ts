@@ -40,10 +40,7 @@ export interface RenderResult {
 export type RenderOptions = {
   hueBins: number;
   brightnessBins: number;
-} & (
-  | { mode: BucketMode; shape: Shape }
-  | { mode: 'hue_spectrum'; shape: SpectrumShape }
-);
+} & ({ mode: BucketMode; shape: Shape } | { mode: 'hue_spectrum'; shape: SpectrumShape });
 
 export function packColor(c: Color): PackedColor {
   return (c[0] << 16) | (c[1] << 8) | c[2];

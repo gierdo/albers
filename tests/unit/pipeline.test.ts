@@ -35,14 +35,7 @@ describe('renderPreview', () => {
     const actual = renderPreview(image, OPTIONS, 10, 7);
 
     const expected = render(
-      aggregate(
-        bucketize(
-          image,
-          OPTIONS.mode,
-          OPTIONS.hueBins,
-          OPTIONS.brightnessBins,
-        ),
-      ),
+      aggregate(bucketize(image, OPTIONS.mode, OPTIONS.hueBins, OPTIONS.brightnessBins)),
       OPTIONS.shape,
       10,
       7,
@@ -56,12 +49,9 @@ describe('renderPreview', () => {
     const result = renderPreviewResult(image, OPTIONS, 10, 7);
 
     expect(result.raster).toEqual(renderPreview(image, OPTIONS, 10, 7));
-    expect(result.items).toEqual(aggregate(bucketize(
-      image,
-      OPTIONS.mode,
-      OPTIONS.hueBins,
-      OPTIONS.brightnessBins,
-    )));
+    expect(result.items).toEqual(
+      aggregate(bucketize(image, OPTIONS.mode, OPTIONS.hueBins, OPTIONS.brightnessBins)),
+    );
     expect(result.items.reduce((sum, [, count]) => sum + count, 0)).toBe(30);
   });
 
@@ -78,16 +68,26 @@ describe('renderPreview', () => {
 
     expect(result.items).toEqual([]);
     expect(result.raster).toEqual(renderHueSpectrum(image, 'histogram', 10, 7));
-    const other = renderPreviewResult(image, {
-      ...options,
-      hueBins: 36,
-      brightnessBins: 16,
-    }, 10, 7);
+    const other = renderPreviewResult(
+      image,
+      {
+        ...options,
+        hueBins: 36,
+        brightnessBins: 16,
+      },
+      10,
+      7,
+    );
     expect(other.raster).toEqual(result.raster);
-    const nested = renderPreviewResult(image, {
-      ...options,
-      shape: 'nested_count',
-    }, 10, 7);
+    const nested = renderPreviewResult(
+      image,
+      {
+        ...options,
+        shape: 'nested_count',
+      },
+      10,
+      7,
+    );
     expect(nested.raster).toEqual(renderHueSpectrum(image, 'nested_count', 10, 7));
     const output = renderOutput(image, options);
     expect(output.width).toBe(image.width);

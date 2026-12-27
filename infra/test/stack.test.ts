@@ -11,7 +11,9 @@ const CONFIG: InfraConfig = {
   site: { subdomain: 'app', domainName: 'app.example.com', enableWaf: false, logRetentionDays: 30 },
 };
 
-function createStack(options: { enableWaf?: boolean; logRetentionDays?: number } = {}): AlbersStack {
+function createStack(
+  options: { enableWaf?: boolean; logRetentionDays?: number } = {},
+): AlbersStack {
   const app = new App();
   return new AlbersStack(app, 'TestStack', {
     config: {
@@ -57,7 +59,9 @@ describe('AlbersStack', () => {
           RestrictPublicBuckets: true,
         },
         BucketEncryption: {
-          ServerSideEncryptionConfiguration: [{ ServerSideEncryptionByDefault: { SSEAlgorithm: 'AES256' } }],
+          ServerSideEncryptionConfiguration: [
+            { ServerSideEncryptionByDefault: { SSEAlgorithm: 'AES256' } },
+          ],
         },
       },
       2,
@@ -84,17 +88,22 @@ describe('AlbersStack', () => {
     template.hasResourceProperties('AWS::S3::Bucket', {
       VersioningConfiguration: { Status: 'Enabled' },
       LifecycleConfiguration: {
-        Rules: Match.arrayWith([Match.objectLike({ NoncurrentVersionExpiration: { NoncurrentDays: 30 } })]),
+        Rules: Match.arrayWith([
+          Match.objectLike({ NoncurrentVersionExpiration: { NoncurrentDays: 30 } }),
+        ]),
       },
     });
   });
 
   it('expires log objects after the configured retention', () => {
-    Template.fromStack(createStack({ logRetentionDays: 7 })).hasResourceProperties('AWS::S3::Bucket', {
-      LifecycleConfiguration: {
-        Rules: Match.arrayWith([Match.objectLike({ ExpirationInDays: 7, Status: 'Enabled' })]),
+    Template.fromStack(createStack({ logRetentionDays: 7 })).hasResourceProperties(
+      'AWS::S3::Bucket',
+      {
+        LifecycleConfiguration: {
+          Rules: Match.arrayWith([Match.objectLike({ ExpirationInDays: 7, Status: 'Enabled' })]),
+        },
       },
-    });
+    );
   });
 
   it('uses an origin access control for the S3 origin', () => {
@@ -123,8 +132,12 @@ describe('AlbersStack', () => {
 
   it('does not rewrite 403/404 responses to index.html', () => {
     const template = Template.fromStack(createStack());
-    const distributions: Record<string, TemplateResource> = template.findResources('AWS::CloudFront::Distribution') as Record<string, TemplateResource>;
-    const configs = Object.values(distributions).map((resource) => resource.Properties.DistributionConfig as Record<string, unknown>);
+    const distributions: Record<string, TemplateResource> = template.findResources(
+      'AWS::CloudFront::Distribution',
+    ) as Record<string, TemplateResource>;
+    const configs = Object.values(distributions).map(
+      (resource) => resource.Properties.DistributionConfig as Record<string, unknown>,
+    );
     expect(configs).toHaveLength(1);
     expect(configs[0]?.CustomErrorResponses).toBeUndefined();
   });
@@ -164,8 +177,15 @@ describe('AlbersStack', () => {
 
   it('creates A and AAAA alias records for the site and no apex record', () => {
     const template = Template.fromStack(createStack());
-    const records: Record<string, { Properties: { Name: string; Type: string } }> = template.findResources('AWS::Route53::RecordSet') as Record<string, { Properties: { Name: string; Type: string } }>;
-    const values = Object.values(records).map((resource) => ({ name: resource.Properties.Name, type: resource.Properties.Type }));
+    const records: Record<string, { Properties: { Name: string; Type: string } }> =
+      template.findResources('AWS::Route53::RecordSet') as Record<
+        string,
+        { Properties: { Name: string; Type: string } }
+      >;
+    const values = Object.values(records).map((resource) => ({
+      name: resource.Properties.Name,
+      type: resource.Properties.Type,
+    }));
     expect(values).toHaveLength(2);
     expect(values).toEqual(
       expect.arrayContaining([
@@ -178,7 +198,10 @@ describe('AlbersStack', () => {
 
   it('never grants public access in a bucket policy', () => {
     const template = Template.fromStack(createStack());
-    const policies: Record<string, { Properties: { PolicyDocument: { Statement: Array<Record<string, unknown>> } } }> = template.findResources('AWS::S3::BucketPolicy') as Record<
+    const policies: Record<
+      string,
+      { Properties: { PolicyDocument: { Statement: Array<Record<string, unknown>> } } }
+    > = template.findResources('AWS::S3::BucketPolicy') as Record<
       string,
       { Properties: { PolicyDocument: { Statement: Array<Record<string, unknown>> } } }
     >;
@@ -194,17 +217,27 @@ describe('AlbersStack', () => {
 
   it('deploys assets and the entry page in two ordered passes', () => {
     const template = Template.fromStack(createStack());
-    const deployments: Record<string, DeploymentResource> = template.findResources('Custom::CDKBucketDeployment') as Record<string, DeploymentResource>;
+    const deployments: Record<string, DeploymentResource> = template.findResources(
+      'Custom::CDKBucketDeployment',
+    ) as Record<string, DeploymentResource>;
     const entries = Object.entries(deployments);
     expect(entries).toHaveLength(2);
 
-    const assets = entries.find(([, resource]) => resource.Properties.Include === undefined && resource.Properties.Exclude?.includes('index.html'));
-    const entryPage = entries.find(([, resource]) => resource.Properties.Include?.includes('index.html'));
+    const assets = entries.find(
+      ([, resource]) =>
+        resource.Properties.Include === undefined &&
+        resource.Properties.Exclude?.includes('index.html'),
+    );
+    const entryPage = entries.find(([, resource]) =>
+      resource.Properties.Include?.includes('index.html'),
+    );
     if (!assets || !entryPage) throw new Error('expected an assets pass and an entry page pass');
 
     expect(assets[1].Properties.Prune).toBe(false);
     expect(assets[1].Properties.Exclude).toEqual(['index.html']);
-    expect(assets[1].Properties.SystemMetadata?.['cache-control']).toBe('public,max-age=31536000,immutable');
+    expect(assets[1].Properties.SystemMetadata?.['cache-control']).toBe(
+      'public,max-age=31536000,immutable',
+    );
     expect(assets[1].Properties.DistributionId).toBeUndefined();
 
     expect(entryPage[1].Properties.Prune).toBe(false);
@@ -228,7 +261,9 @@ describe('AlbersStack', () => {
       Rules: Match.arrayWith([
         Match.objectLike({
           Name: 'AWSManagedRulesCommonRuleSet',
-          Statement: { ManagedRuleGroupStatement: { Name: 'AWSManagedRulesCommonRuleSet', VendorName: 'AWS' } },
+          Statement: {
+            ManagedRuleGroupStatement: { Name: 'AWSManagedRulesCommonRuleSet', VendorName: 'AWS' },
+          },
         }),
       ]),
     });

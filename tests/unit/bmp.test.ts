@@ -71,10 +71,7 @@ describe('encodeBmp24', () => {
     const image: RgbImage = {
       width: 3,
       height: 2,
-      data: new Uint8Array([
-        1, 2, 3, 4, 5, 6, 7, 8, 9,
-        10, 11, 12, 13, 14, 15, 16, 17, 18,
-      ]),
+      data: new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]),
     };
     const bmp = encodeBmp24(image);
     expect(bmp.length).toBe(54 + 2 * 12);
@@ -91,11 +88,13 @@ describe('encodeBmp24', () => {
   });
 
   it('rejects excessive dimensions before allocating', () => {
-    expect(() => encodeBmp24({
-      width: 0x7fffffff,
-      height: 0x7fffffff,
-      data: new Uint8Array(0),
-    })).toThrow(/pixel limit/);
+    expect(() =>
+      encodeBmp24({
+        width: 0x7fffffff,
+        height: 0x7fffffff,
+        data: new Uint8Array(0),
+      }),
+    ).toThrow(/pixel limit/);
   });
 });
 
@@ -126,10 +125,7 @@ describe('decodeBmp', () => {
     const decoded = decodeBmp(built.bytes);
     expect(decoded.width).toBe(2);
     expect(decoded.height).toBe(2);
-    expect(Array.from(decoded.data)).toEqual([
-      70, 80, 90, 100, 110, 120,
-      10, 20, 30, 40, 50, 60,
-    ]);
+    expect(Array.from(decoded.data)).toEqual([70, 80, 90, 100, 110, 120, 10, 20, 30, 40, 50, 60]);
   });
 
   it('decodes top-down 24-bit rows (negative height)', () => {
@@ -141,10 +137,7 @@ describe('decodeBmp', () => {
     putPixel(built, 1, 1, 24, [10, 11, 12]);
 
     const decoded = decodeBmp(built.bytes);
-    expect(Array.from(decoded.data)).toEqual([
-      1, 2, 3, 4, 5, 6,
-      7, 8, 9, 10, 11, 12,
-    ]);
+    expect(Array.from(decoded.data)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
   });
 
   it('rejects compressed BMPs', () => {

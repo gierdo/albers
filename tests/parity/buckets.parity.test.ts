@@ -104,12 +104,7 @@ describe('bucket parity fixtures', () => {
   for (const testCase of cases) {
     it(testCase.name, async () => {
       const image = await decodeInput(testCase.inputFile);
-      const actual = bucketize(
-        image,
-        testCase.mode,
-        testCase.hueBins,
-        testCase.brightnessBins,
-      );
+      const actual = bucketize(image, testCase.mode, testCase.hueBins, testCase.brightnessBins);
 
       if (testCase.exact) {
         expect(actual).toEqual(testCase.expected);

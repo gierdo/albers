@@ -54,34 +54,38 @@ export class AlbersStack extends Stack {
       validation: acm.CertificateValidation.fromDns(hostedZone),
     });
 
-    const responseHeadersPolicy = new cloudfront.ResponseHeadersPolicy(this, 'ResponseHeadersPolicy', {
-      comment: 'Albers security headers',
-      securityHeadersBehavior: {
-        contentTypeOptions: { override: true },
-        frameOptions: { frameOption: cloudfront.HeadersFrameOption.DENY, override: true },
-        referrerPolicy: {
-          referrerPolicy: cloudfront.HeadersReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN,
-          override: true,
+    const responseHeadersPolicy = new cloudfront.ResponseHeadersPolicy(
+      this,
+      'ResponseHeadersPolicy',
+      {
+        comment: 'Albers security headers',
+        securityHeadersBehavior: {
+          contentTypeOptions: { override: true },
+          frameOptions: { frameOption: cloudfront.HeadersFrameOption.DENY, override: true },
+          referrerPolicy: {
+            referrerPolicy: cloudfront.HeadersReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN,
+            override: true,
+          },
+          strictTransportSecurity: {
+            accessControlMaxAge: Duration.days(730),
+            includeSubdomains: true,
+            preload: false,
+            override: true,
+          },
+          ...(CSP_ENFORCEMENT === 'enforce'
+            ? { contentSecurityPolicy: { contentSecurityPolicy: CSP_POLICY, override: true } }
+            : {}),
         },
-        strictTransportSecurity: {
-          accessControlMaxAge: Duration.days(730),
-          includeSubdomains: true,
-          preload: false,
-          override: true,
+        customHeadersBehavior: {
+          customHeaders: [
+            { header: 'Permissions-Policy', value: PERMISSIONS_POLICY, override: true },
+            ...(CSP_ENFORCEMENT === 'report-only'
+              ? [{ header: CSP_HEADER_NAME, value: CSP_POLICY, override: true }]
+              : []),
+          ],
         },
-        ...(CSP_ENFORCEMENT === 'enforce'
-          ? { contentSecurityPolicy: { contentSecurityPolicy: CSP_POLICY, override: true } }
-          : {}),
       },
-      customHeadersBehavior: {
-        customHeaders: [
-          { header: 'Permissions-Policy', value: PERMISSIONS_POLICY, override: true },
-          ...(CSP_ENFORCEMENT === 'report-only'
-            ? [{ header: CSP_HEADER_NAME, value: CSP_POLICY, override: true }]
-            : []),
-        ],
-      },
-    });
+    );
 
     let webAcl: wafv2.CfnWebACL | undefined;
     if (config.site.enableWaf) {
@@ -154,9 +158,7 @@ export class AlbersStack extends Stack {
       destinationBucket: siteBucket,
       exclude: ['index.html'],
       prune: false,
-      cacheControl: [
-        s3deploy.CacheControl.fromString('public,max-age=31536000,immutable'),
-      ],
+      cacheControl: [s3deploy.CacheControl.fromString('public,max-age=31536000,immutable')],
     });
 
     // Pass B: entry page, always revalidated, then invalidated in CloudFront.
@@ -175,26 +177,30 @@ export class AlbersStack extends Stack {
     NagSuppressions.addResourceSuppressions(siteBucket, [
       {
         id: 'AwsSolutions-S1',
-        reason: 'The site bucket is a private CloudFront origin with OAC; request logs are captured by CloudFront standard logging in the log bucket.',
+        reason:
+          'The site bucket is a private CloudFront origin with OAC; request logs are captured by CloudFront standard logging in the log bucket.',
       },
     ]);
     NagSuppressions.addResourceSuppressions(logBucket, [
       {
         id: 'AwsSolutions-S1',
-        reason: 'This bucket stores CloudFront access logs; enabling S3 server access logging on it would recursively log log delivery.',
+        reason:
+          'This bucket stores CloudFront access logs; enabling S3 server access logging on it would recursively log log delivery.',
       },
     ]);
     NagSuppressions.addResourceSuppressions(distribution, [
       {
         id: 'AwsSolutions-CFR1',
-        reason: 'Geo restriction is out of scope: the public site intentionally serves all countries.',
+        reason:
+          'Geo restriction is out of scope: the public site intentionally serves all countries.',
       },
       ...(config.site.enableWaf
         ? []
         : [
             {
               id: 'AwsSolutions-CFR2',
-              reason: 'WAF is optional and disabled for this deployment (enable_waf=false); set enable_waf=true to associate the managed common rule set.',
+              reason:
+                'WAF is optional and disabled for this deployment (enable_waf=false); set enable_waf=true to associate the managed common rule set.',
             },
           ]),
     ]);
@@ -206,15 +212,22 @@ export class AlbersStack extends Stack {
       .find((child) => child.node.id.startsWith('Custom::CDKBucketDeployment'));
     if (deploymentSingleton) {
       const descendants = deploymentSingleton.node.findAll();
-      const serviceRole = descendants.find((child): child is iam.CfnRole => child instanceof iam.CfnRole);
-      const serviceRolePolicy = descendants.find((child): child is iam.CfnPolicy => child instanceof iam.CfnPolicy);
-      const deploymentFunction = descendants.find((child): child is lambda.CfnFunction => child instanceof lambda.CfnFunction);
+      const serviceRole = descendants.find(
+        (child): child is iam.CfnRole => child instanceof iam.CfnRole,
+      );
+      const serviceRolePolicy = descendants.find(
+        (child): child is iam.CfnPolicy => child instanceof iam.CfnPolicy,
+      );
+      const deploymentFunction = descendants.find(
+        (child): child is lambda.CfnFunction => child instanceof lambda.CfnFunction,
+      );
 
       if (serviceRole) {
         NagSuppressions.addResourceSuppressions(serviceRole, [
           {
             id: 'AwsSolutions-IAM4',
-            reason: 'The CDK BucketDeployment singleton Lambda uses the AWS managed basic execution role for CloudWatch Logs; the construct does not expose a role override.',
+            reason:
+              'The CDK BucketDeployment singleton Lambda uses the AWS managed basic execution role for CloudWatch Logs; the construct does not expose a role override.',
           },
         ]);
       }
@@ -222,7 +235,8 @@ export class AlbersStack extends Stack {
         NagSuppressions.addResourceSuppressions(serviceRolePolicy, [
           {
             id: 'AwsSolutions-IAM5',
-            reason: 'The CDK BucketDeployment singleton needs these exact S3 grants to read the asset bundle and write the site bucket, plus the CloudFront invalidation grant; every wildcard produced is enumerated below.',
+            reason:
+              'The CDK BucketDeployment singleton needs these exact S3 grants to read the asset bundle and write the site bucket, plus the CloudFront invalidation grant; every wildcard produced is enumerated below.',
             appliesTo: [
               { regex: '/^Action::s3:GetObject\\*$/' },
               { regex: '/^Action::s3:GetBucket\\*$/' },
@@ -240,7 +254,8 @@ export class AlbersStack extends Stack {
         NagSuppressions.addResourceSuppressions(deploymentFunction, [
           {
             id: 'AwsSolutions-L1',
-            reason: 'The runtime belongs to the CDK BucketDeployment singleton and is upgraded by updating aws-cdk-lib.',
+            reason:
+              'The runtime belongs to the CDK BucketDeployment singleton and is upgraded by updating aws-cdk-lib.',
           },
         ]);
       }

@@ -17,7 +17,10 @@ describe('renderPolicy', () => {
   });
 
   it('keeps the committed template on the placeholder, not a real zone id', () => {
-    const text = readFileSync(new URL('../iam/cloudformation-execution-policy.json', import.meta.url), 'utf8');
+    const text = readFileSync(
+      new URL('../iam/cloudformation-execution-policy.json', import.meta.url),
+      'utf8',
+    );
     expect(text).toContain(HOSTED_ZONE_PLACEHOLDER);
     expect(text).not.toMatch(/hostedzone\/Z[A-Z0-9]{10,}/);
   });

@@ -28,11 +28,15 @@ pnpm dev
 Other commands:
 
 ```sh
-pnpm build      # production build into dist/
-pnpm test       # unit and parity tests (Vitest)
-pnpm typecheck  # TypeScript type check, no emit
-pnpm test:e2e   # Playwright browser smoke test
+pnpm build         # production build into dist/
+pnpm test          # unit and parity tests (Vitest)
+pnpm typecheck     # TypeScript type check, no emit
+pnpm lint          # ESLint checks
+pnpm format:check  # Prettier formatting check
+pnpm test:e2e      # Playwright browser smoke test
 ```
+
+Use `pnpm lint:fix` and `pnpm format` to apply automatic fixes.
 
 `pnpm test:e2e` needs a browser. Install it once with
 `pnpm exec playwright install chromium`.
@@ -44,19 +48,19 @@ pnpm test:e2e   # Playwright browser smoke test
    right.
 
 2. **Pick a grouping mode.**
-   - *Hue*: buckets by hue, plus two achromatic buckets for gray, black and
+   - _Hue_: buckets by hue, plus two achromatic buckets for gray, black and
      white pixels (split by average luminance).
-   - *Brightness*: buckets by luminance only. No hue, no achromatic bucket.
-   - *Hue + Brightness*: a grid of hue x brightness cells, plus two achromatic
+   - _Brightness_: buckets by luminance only. No hue, no achromatic bucket.
+   - _Hue + Brightness_: a grid of hue x brightness cells, plus two achromatic
      buckets (split by average luminance).
-   - *Hue Spectrum*: collects individual pixels by continuous hue position in
+   - _Hue Spectrum_: collects individual pixels by continuous hue position in
      the main image, without bucket averaging. Achromatic pixels use a separate
      grayscale strip when space permits.
 
 3. **Adjust the bins.**
-   - *Hue bins* (1-36) split the hue circle into equal slices. The slider is
+   - _Hue bins_ (1-36) split the hue circle into equal slices. The slider is
      disabled in Brightness mode.
-   - *Brightness bins* (1-16) split luminance from 0 to 1. The slider is
+   - _Brightness bins_ (1-16) split luminance from 0 to 1. The slider is
      disabled in Hue mode.
    - Both sliders start at 8 and update the preview live.
    - The bin sliders are hidden in Hue Spectrum mode because it is continuous.
@@ -64,42 +68,42 @@ pnpm test:e2e   # Playwright browser smoke test
 4. **Choose a shape.**
    Bucket modes offer:
 
-   - *Bars*, *Squares*, *Lines*: each bucket is one centered shape in a grid.
+   - _Bars_, _Squares_, _Lines_: each bucket is one centered shape in a grid.
      Its size scales with the bucket's pixel share.
-   - *Rectangles*: full-height vertical stripes side by side, one per bucket,
+   - _Rectangles_: full-height vertical stripes side by side, one per bucket,
      left to right by count. Stripe widths are proportional to pixel counts
      and add up to the image width.
-   - *Nested*: concentric centered squares, largest first. Each smaller square
+   - _Nested_: concentric centered squares, largest first. Each smaller square
      is drawn on top of the larger ones, so every bucket's visible area (the
      un-overlapped frame) approximates its scaled pixel count. When space
      permits, buckets targeting at least one pixel keep a visible frame;
      smaller targets may collapse under integer rounding. The smallest bucket
      appears as a full square at the center.
-   - *Mondrian*: a reproducible composition of asymmetric rectangles weighted by
+   - _Mondrian_: a reproducible composition of asymmetric rectangles weighted by
      bucket counts. Every block retains its bucket's RGB color. Heavy black
      dividers overlay the blocks, so visible color areas are approximate. The
      same items and canvas size produce the same layout.
 
    Hue Spectrum mode offers:
 
-   - *Histogram*: bottom-aligned columns at continuous hue positions, with
+   - _Histogram_: bottom-aligned columns at continuous hue positions, with
      heights normalized to the fullest column.
-   - *Nested Spectrum*: concentric frames ordered along the spectrum from the
+   - _Nested Spectrum_: concentric frames ordered along the spectrum from the
      center outward. Achromatic columns follow the hue columns by luminance.
-   - *Nested Count*: concentric frames sorted by column count, with the largest
+   - _Nested Count_: concentric frames sorted by column count, with the largest
      column outside and the smallest at the center. Ties use spectrum order.
-   - *Circular*: concentric circular frames in spectrum order, from low hue at
+   - _Circular_: concentric circular frames in spectrum order, from low hue at
      the center to high hue outside, followed by achromatic luminance. Visible
      frame areas approximate column counts using rasterized circle areas.
-   - *Swirl*: three-turn spiral bands in spectrum order from the center outward.
-   - *Left-to-Right Spectrum*: full-height vertical stripes in hue order,
+   - _Swirl_: three-turn spiral bands in spectrum order from the center outward.
+   - _Left-to-Right Spectrum_: full-height vertical stripes in hue order,
      followed by achromatic luminance order.
-   - *Left-to-Right Count*: full-height vertical stripes from the largest column
+   - _Left-to-Right Count_: full-height vertical stripes from the largest column
      to the smallest, with spectrum position breaking ties.
-   For both nested shapes, visible frame areas approximate column counts. For
-   both left-to-right shapes, stripe widths are proportional to column counts
-   and add up to the output width. All six shapes retain evenly sampled source
-   colors.
+     For both nested shapes, visible frame areas approximate column counts. For
+     both left-to-right shapes, stripe widths are proportional to column counts
+     and add up to the output width. All six shapes retain evenly sampled source
+     colors.
 
 5. **Inspect buckets.** The bottom stat bar shows the full hue spectrum,
    including hues with no pixels. Markers show bucket colors at their hue

@@ -5,8 +5,12 @@ import { loadConfig } from '../lib/config.js';
 /** Placeholder in iam/cloudformation-execution-policy.json for the hosted zone ID. */
 export const HOSTED_ZONE_PLACEHOLDER = '${HOSTED_ZONE_ID}';
 
-const TEMPLATE = fileURLToPath(new URL('../iam/cloudformation-execution-policy.json', import.meta.url));
-const OUTPUT = fileURLToPath(new URL('../iam/cloudformation-execution-policy.rendered.json', import.meta.url));
+const TEMPLATE = fileURLToPath(
+  new URL('../iam/cloudformation-execution-policy.json', import.meta.url),
+);
+const OUTPUT = fileURLToPath(
+  new URL('../iam/cloudformation-execution-policy.rendered.json', import.meta.url),
+);
 
 /** Render the execution policy with the hosted zone ID from the config file. */
 export function renderPolicy(template: string, hostedZoneId: string): string {

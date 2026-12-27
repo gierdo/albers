@@ -1,6 +1,10 @@
 :root {
   color-scheme: light;
-  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
   font-size: 14px;
   color: #1d1d1d;
   background: #f2f2f2;
@@ -230,8 +234,7 @@ input[type='range'] {
 
 .stat-spectrum[data-mode='hue_brightness'] {
   background:
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.65), rgba(0, 0, 0, 0.65)),
-    var(--hue-spectrum);
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.65), rgba(0, 0, 0, 0.65)), var(--hue-spectrum);
 }
 
 .stat-achromatic {
@@ -277,7 +280,9 @@ input[type='range'] {
 .stat-marker[aria-pressed='true'] {
   z-index: 2;
   border-color: #1d1d1d;
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #1d1d1d;
+  box-shadow:
+    0 0 0 2px #ffffff,
+    0 0 0 4px #1d1d1d;
 }
 
 .stat-marker:focus-visible {

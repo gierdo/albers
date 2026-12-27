@@ -86,10 +86,7 @@ export class Preview {
     const availableWidth = this.stage.clientWidth;
     const availableHeight = this.stage.clientHeight;
     if (availableWidth <= 0 || availableHeight <= 0) return;
-    const scale = Math.min(
-      availableWidth / this.imageWidth,
-      availableHeight / this.imageHeight,
-    );
+    const scale = Math.min(availableWidth / this.imageWidth, availableHeight / this.imageHeight);
     this.canvas.style.width = `${Math.max(1, Math.floor(this.imageWidth * scale))}px`;
     this.canvas.style.height = `${Math.max(1, Math.floor(this.imageHeight * scale))}px`;
   }

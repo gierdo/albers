@@ -63,31 +63,39 @@ describe('CloudFormation execution policy', () => {
     expect(allActions.filter((action) => action.endsWith(':*'))).toEqual([]);
     const adminLike = POLICY.Statement.filter(
       (statement) =>
-        statement.Effect === 'Allow' && actions(statement).includes('*') && resources(statement).includes('*'),
+        statement.Effect === 'Allow' &&
+        actions(statement).includes('*') &&
+        resources(statement).includes('*'),
     );
     expect(adminLike).toEqual([]);
   });
 
-  it.each([false, true])('covers every service used by the synthesized template (enableWaf=%s)', (enableWaf) => {
-    const app = new App();
-    const config: InfraConfig = { ...CONFIG, site: { ...CONFIG.site, enableWaf } };
-    const stack = new AlbersStack(app, 'PolicyStack', { config, env: { region: 'us-east-1' } });
-    const template = Template.fromStack(stack).toJSON() as unknown as SynthesizedTemplate;
-    const types = new Set(Object.values(template.Resources).map((resource) => resource.Type));
-    expect(types.size).toBeGreaterThan(0);
+  it.each([false, true])(
+    'covers every service used by the synthesized template (enableWaf=%s)',
+    (enableWaf) => {
+      const app = new App();
+      const config: InfraConfig = { ...CONFIG, site: { ...CONFIG.site, enableWaf } };
+      const stack = new AlbersStack(app, 'PolicyStack', { config, env: { region: 'us-east-1' } });
+      const template = Template.fromStack(stack).toJSON() as unknown as SynthesizedTemplate;
+      const types = new Set(Object.values(template.Resources).map((resource) => resource.Type));
+      expect(types.size).toBeGreaterThan(0);
 
-    const allActions = POLICY.Statement.flatMap(actions).map((action) => action.toLowerCase());
-    for (const type of types) {
-      expect(Object.prototype.hasOwnProperty.call(SERVICE_BY_RESOURCE_TYPE, type), `unmapped resource type ${type}`).toBe(true);
-      const service = SERVICE_BY_RESOURCE_TYPE[type];
-      if (service === undefined) continue;
-      expect(
-        allActions.some((action) => action.startsWith(`${service}:`)),
-        `no ${service} action covers ${type}`,
-      ).toBe(true);
-    }
-    if (enableWaf) {
-      expect(types.has('AWS::WAFv2::WebACL')).toBe(true);
-    }
-  });
+      const allActions = POLICY.Statement.flatMap(actions).map((action) => action.toLowerCase());
+      for (const type of types) {
+        expect(
+          Object.prototype.hasOwnProperty.call(SERVICE_BY_RESOURCE_TYPE, type),
+          `unmapped resource type ${type}`,
+        ).toBe(true);
+        const service = SERVICE_BY_RESOURCE_TYPE[type];
+        if (service === undefined) continue;
+        expect(
+          allActions.some((action) => action.startsWith(`${service}:`)),
+          `no ${service} action covers ${type}`,
+        ).toBe(true);
+      }
+      if (enableWaf) {
+        expect(types.has('AWS::WAFv2::WebACL')).toBe(true);
+      }
+    },
+  );
 });

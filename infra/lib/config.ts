@@ -41,6 +41,7 @@ export function loadConfig(path: string = resolveConfigPath()): InfraConfig {
     throw new Error(
       `Cannot read Albers config file "${path}": ${errorMessage(error)}. ` +
         'Set ALBERS_CONFIG or create the file (see config/example.toml).',
+      { cause: error },
     );
   }
   return parseConfig(text, path);
@@ -51,31 +52,59 @@ export function parseConfig(text: string, source = '<inline>'): InfraConfig {
   try {
     raw = parse(text);
   } catch (error) {
-    throw new Error(`Invalid TOML in Albers config (${source}): ${errorMessage(error)}`);
+    throw new Error(`Invalid TOML in Albers config (${source}): ${errorMessage(error)}`, {
+      cause: error,
+    });
   }
 
   const root = asTable(raw, 'root', source);
   onlyKeys(root, ['hosted_zone', 'site'], '', source);
 
-  const zoneTable = asTable(required(root, 'hosted_zone', 'hosted_zone', source), 'hosted_zone', source);
+  const zoneTable = asTable(
+    required(root, 'hosted_zone', 'hosted_zone', source),
+    'hosted_zone',
+    source,
+  );
   onlyKeys(zoneTable, ['name', 'id'], 'hosted_zone.', source);
-  const zoneName = asDnsName(asString(required(zoneTable, 'name', 'hosted_zone.name', source), 'hosted_zone.name', source), 'hosted_zone.name', source);
-  const zoneId = asString(required(zoneTable, 'id', 'hosted_zone.id', source), 'hosted_zone.id', source);
+  const zoneName = asDnsName(
+    asString(required(zoneTable, 'name', 'hosted_zone.name', source), 'hosted_zone.name', source),
+    'hosted_zone.name',
+    source,
+  );
+  const zoneId = asString(
+    required(zoneTable, 'id', 'hosted_zone.id', source),
+    'hosted_zone.id',
+    source,
+  );
   if (!HOSTED_ZONE_ID.test(zoneId)) {
     fail(source, `"hosted_zone.id" must match ${HOSTED_ZONE_ID.source}, got "${zoneId}"`);
   }
 
   const siteTable = asTable(required(root, 'site', 'site', source), 'site', source);
   onlyKeys(siteTable, ['subdomain', 'enable_waf', 'log_retention_days'], 'site.', source);
-  const subdomain = asDnsLabel(asString(required(siteTable, 'subdomain', 'site.subdomain', source), 'site.subdomain', source), 'site.subdomain', source);
+  const subdomain = asDnsLabel(
+    asString(required(siteTable, 'subdomain', 'site.subdomain', source), 'site.subdomain', source),
+    'site.subdomain',
+    source,
+  );
   const domainName = `${subdomain}.${zoneName}`;
   if (domainName.length > 253) {
-    fail(source, `derived domain name "${domainName}" is ${domainName.length} characters, the DNS limit is 253`);
+    fail(
+      source,
+      `derived domain name "${domainName}" is ${domainName.length} characters, the DNS limit is 253`,
+    );
   }
-  const enableWaf = 'enable_waf' in siteTable ? asBoolean(siteTable.enable_waf, 'site.enable_waf', source) : false;
-  const logRetentionDays = 'log_retention_days' in siteTable ? asInteger(siteTable.log_retention_days, 'site.log_retention_days', source) : 30;
+  const enableWaf =
+    'enable_waf' in siteTable ? asBoolean(siteTable.enable_waf, 'site.enable_waf', source) : false;
+  const logRetentionDays =
+    'log_retention_days' in siteTable
+      ? asInteger(siteTable.log_retention_days, 'site.log_retention_days', source)
+      : 30;
   if (logRetentionDays < 1 || logRetentionDays > 365) {
-    fail(source, `"site.log_retention_days" must be an integer between 1 and 365, got ${logRetentionDays}`);
+    fail(
+      source,
+      `"site.log_retention_days" must be an integer between 1 and 365, got ${logRetentionDays}`,
+    );
   }
 
   return {
@@ -92,7 +121,12 @@ function fail(source: string, message: string): never {
   throw new Error(`Invalid Albers config (${source}): ${message}`);
 }
 
-function required(table: Record<string, unknown>, key: string, where: string, source: string): unknown {
+function required(
+  table: Record<string, unknown>,
+  key: string,
+  where: string,
+  source: string,
+): unknown {
   if (!(key in table)) fail(source, `missing required key "${where}"`);
   return table[key];
 }
@@ -104,10 +138,18 @@ function asTable(value: unknown, key: string, source: string): Record<string, un
   return value as Record<string, unknown>;
 }
 
-function onlyKeys(table: Record<string, unknown>, allowed: readonly string[], prefix: string, source: string): void {
+function onlyKeys(
+  table: Record<string, unknown>,
+  allowed: readonly string[],
+  prefix: string,
+  source: string,
+): void {
   for (const key of Object.keys(table)) {
     if (!allowed.includes(key)) {
-      fail(source, `unknown key "${prefix}${key}" (allowed: ${allowed.map((name) => `${prefix}${name}`).join(', ')})`);
+      fail(
+        source,
+        `unknown key "${prefix}${key}" (allowed: ${allowed.map((name) => `${prefix}${name}`).join(', ')})`,
+      );
     }
   }
 }
@@ -123,7 +165,8 @@ function asBoolean(value: unknown, key: string, source: string): boolean {
 }
 
 function asInteger(value: unknown, key: string, source: string): number {
-  if (typeof value !== 'number' || !Number.isInteger(value)) fail(source, `"${key}" must be an integer`);
+  if (typeof value !== 'number' || !Number.isInteger(value))
+    fail(source, `"${key}" must be an integer`);
   return value;
 }
 
@@ -134,7 +177,10 @@ function asDnsName(value: string, key: string, source: string): string {
   }
   for (const label of name.split('.')) {
     if (!DNS_LABEL.test(label)) {
-      fail(source, `"${key}" has invalid DNS label "${label}": use lowercase a-z, 0-9 or "-", 1-63 characters, not starting or ending with "-"`);
+      fail(
+        source,
+        `"${key}" has invalid DNS label "${label}": use lowercase a-z, 0-9 or "-", 1-63 characters, not starting or ending with "-"`,
+      );
     }
   }
   return name;
@@ -142,7 +188,10 @@ function asDnsName(value: string, key: string, source: string): string {
 
 function asDnsLabel(value: string, key: string, source: string): string {
   if (!DNS_LABEL.test(value)) {
-    fail(source, `"${key}" must be a single lowercase DNS label (a-z, 0-9, "-", 1-63 characters, not starting or ending with "-"), got "${value}"`);
+    fail(
+      source,
+      `"${key}" must be a single lowercase DNS label (a-z, 0-9, "-", 1-63 characters, not starting or ending with "-"), got "${value}"`,
+    );
   }
   return value;
 }

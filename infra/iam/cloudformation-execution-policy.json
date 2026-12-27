@@ -48,10 +48,7 @@
         "s3:GetBucketTagging",
         "s3:PutBucketTagging"
       ],
-      "Resource": [
-        "arn:aws:s3:::albersstack-sitebucket*",
-        "arn:aws:s3:::albersstack-logbucket*"
-      ]
+      "Resource": ["arn:aws:s3:::albersstack-sitebucket*", "arn:aws:s3:::albersstack-logbucket*"]
     },
     {
       "Sid": "CloudFrontResources",
@@ -109,9 +106,7 @@
     {
       "Sid": "Route53ChangeStatus",
       "Effect": "Allow",
-      "Action": [
-        "route53:GetChange"
-      ],
+      "Action": ["route53:GetChange"],
       "Resource": "arn:aws:route53:::change/*"
     },
     {
@@ -171,9 +166,7 @@
     {
       "Sid": "PassStackRolesToLambda",
       "Effect": "Allow",
-      "Action": [
-        "iam:PassRole"
-      ],
+      "Action": ["iam:PassRole"],
       "Resource": "arn:aws:iam::*:role/AlbersStack-*",
       "Condition": {
         "StringEquals": {

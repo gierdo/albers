@@ -1,0 +1,17 @@
+dist/
+coverage/
+node_modules/
+playwright-report/
+test-results/
+tests/fixtures/
+infra/cdk.out/
+infra/node_modules/
+infra/iam/*.rendered.json
+.workflow/
+.pi/
+.rumdl_cache/
+.serena/
+topic-reviews/
+worktrees/
+pnpm-lock.yaml
+infra/pnpm-lock.yaml

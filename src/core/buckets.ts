@@ -176,13 +176,11 @@ export function bucketize(
           bin = brightIndex;
         } else {
           if (saturation(r, g, b) < ACHROMATIC_SATURATION) {
-            bin = pixelLuminance < achromaticThreshold
-              ? (achromaticDark ?? 0)
-              : (achromaticLight ?? 0);
+            bin =
+              pixelLuminance < achromaticThreshold ? (achromaticDark ?? 0) : (achromaticLight ?? 0);
           } else {
             const hueIndex = binIndex(hueFraction(r, g, b) * hueBins, hueBins);
-            bin =
-              mode === 'hue' ? hueIndex : hueIndex * brightnessBins + brightIndex;
+            bin = mode === 'hue' ? hueIndex : hueIndex * brightnessBins + brightIndex;
           }
         }
 
@@ -217,10 +215,7 @@ export function bucketize(
   // Sort by color so the merge order (and map insertion order) is
   // deterministic.
   entries.sort(
-    (a, b) =>
-      a.color[0] - b.color[0] ||
-      a.color[1] - b.color[1] ||
-      a.color[2] - b.color[2],
+    (a, b) => a.color[0] - b.color[0] || a.color[1] - b.color[1] || a.color[2] - b.color[2],
   );
 
   const buckets: Buckets = new Map();
@@ -237,12 +232,6 @@ export function aggregate(buckets: Buckets): Item[] {
   for (const [key, count] of buckets) {
     items.push([unpackColor(key), count]);
   }
-  items.sort(
-    (a, b) =>
-      b[1] - a[1] ||
-      a[0][0] - b[0][0] ||
-      a[0][1] - b[0][1] ||
-      a[0][2] - b[0][2],
-  );
+  items.sort((a, b) => b[1] - a[1] || a[0][0] - b[0][0] || a[0][1] - b[0][1] || a[0][2] - b[0][2]);
   return items;
 }

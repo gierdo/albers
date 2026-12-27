@@ -87,19 +87,11 @@ function spectrumLayout(
   if (!hasChromatic) return { hueWidth: 0, grayWidth: width };
   // A one-pixel-wide output cannot show both regions separately.
   if (width === 1) return { hueWidth: 0, grayWidth: 1 };
-  const grayWidth = Math.max(
-    1,
-    Math.min(width - 1, Math.round(width * ACHROMATIC_STRIP_SHARE)),
-  );
+  const grayWidth = Math.max(1, Math.min(width - 1, Math.round(width * ACHROMATIC_STRIP_SHARE)));
   return { hueWidth: width - grayWidth, grayWidth };
 }
 
-function drawColumnFrame(
-  raster: Raster,
-  column: Column,
-  side: number,
-  innerSide: number,
-): void {
+function drawColumnFrame(raster: Raster, column: Column, side: number, innerSide: number): void {
   if (side <= innerSide) return;
 
   const left = Math.floor((raster.width - side) / 2);
@@ -112,8 +104,7 @@ function drawColumnFrame(
   for (let y = top; y < top + side; y++) {
     for (let x = left; x < left + side; x++) {
       const insideInner =
-        x >= innerLeft && x < innerLeft + innerSide &&
-        y >= innerTop && y < innerTop + innerSide;
+        x >= innerLeft && x < innerLeft + innerSide && y >= innerTop && y < innerTop + innerSide;
       if (insideInner) continue;
       const index = Math.min(
         column.length - 1,
@@ -173,12 +164,7 @@ function renderNestedColumns(
   // from low hue/luminance at the center to high values outside. Count order
   // puts the largest column outside and breaks ties by spectrum position.
   for (let i = 0; i < ordered.length; i++) {
-    drawColumnFrame(
-      raster,
-      ordered[i][1],
-      sides[i],
-      i + 1 < ordered.length ? sides[i + 1] : 0,
-    );
+    drawColumnFrame(raster, ordered[i][1], sides[i], i + 1 < ordered.length ? sides[i + 1] : 0);
   }
   return raster;
 }
@@ -194,7 +180,7 @@ function orderedSpectrumColumns(
 ): Array<[number, Column]> {
   return [...columns.entries()]
     .filter(([, column]) => column.length > 0)
-    .sort((a, b) => outerFirst ? b[0] - a[0] : a[0] - b[0]);
+    .sort((a, b) => (outerFirst ? b[0] - a[0] : a[0] - b[0]));
 }
 
 /** Rasterize circle membership once and cumulative area for every diameter. */
@@ -279,9 +265,10 @@ function renderCircularColumns(
     ordered.map(([, column]) => column.length),
     layout.areas,
   );
-  const frameAreas = diameters.map((diameter, index) =>
-    layout.areas[diameter] -
-    (index + 1 < diameters.length ? layout.areas[diameters[index + 1]] : 0),
+  const frameAreas = diameters.map(
+    (diameter, index) =>
+      layout.areas[diameter] -
+      (index + 1 < diameters.length ? layout.areas[diameters[index + 1]] : 0),
   );
   const frameIndices = new Uint32Array(ordered.length);
 
@@ -348,9 +335,7 @@ function renderSwirlColumns(
       const dx = x + 0.5 - centerX;
       const distanceSquared = dx * dx + dy * dy;
       const radius = Math.sqrt(distanceSquared) / maxRadius;
-      const angle = distanceSquared === 0
-        ? 0
-        : (Math.atan2(dy, dx) + Math.PI) / (2 * Math.PI);
+      const angle = distanceSquared === 0 ? 0 : (Math.atan2(dy, dx) + Math.PI) / (2 * Math.PI);
       const position = (radius + angle / SPIRAL_TURNS) / (1 + 1 / SPIRAL_TURNS);
 
       let lower = 0;
@@ -413,10 +398,7 @@ function renderLeftToRightColumns(
     let stripeIndex = 0;
     for (let y = 0; y < height; y++) {
       for (let x = left; x < left + stripeWidth; x++) {
-        const index = Math.min(
-          column.length - 1,
-          Math.floor((stripeIndex * column.length) / area),
-        );
+        const index = Math.min(column.length - 1, Math.floor((stripeIndex * column.length) / area));
         writePixel(raster, x, y, column.pixels[index]);
         stripeIndex++;
       }
@@ -449,12 +431,7 @@ export function renderHueSpectrum(
   if (!SPECTRUM_SHAPES.includes(shape)) {
     throw new Error(`shape must be one of ${SPECTRUM_SHAPES.join(', ')}, got ${String(shape)}`);
   }
-  if (
-    !Number.isInteger(width) ||
-    !Number.isInteger(height) ||
-    width <= 0 ||
-    height <= 0
-  ) {
+  if (!Number.isInteger(width) || !Number.isInteger(height) || width <= 0 || height <= 0) {
     throw new Error(`width and height must be positive integers, got ${width}x${height}`);
   }
 
@@ -485,10 +462,7 @@ export function renderHueSpectrum(
         const useGray = achromatic ? layout.grayWidth > 0 : layout.hueWidth === 0;
         const regionWidth = useGray ? layout.grayWidth : layout.hueWidth;
         const position = useGray ? clip01(luminance(r, g, b)) : hsv.h / 360;
-        const index = Math.min(
-          regionWidth - 1,
-          Math.floor(clip01(position) * regionWidth),
-        );
+        const index = Math.min(regionWidth - 1, Math.floor(clip01(position) * regionWidth));
         const columnX = (useGray ? layout.hueWidth : 0) + index;
         pushPixel(columns, columnX, packPixel(data, offset));
       }
@@ -524,10 +498,7 @@ export function renderHueSpectrum(
       Math.min(height, Math.round((column.length / maxCount) * height)),
     );
     for (let row = 0; row < columnHeight; row++) {
-      const index = Math.min(
-        column.length - 1,
-        Math.floor((row * column.length) / columnHeight),
-      );
+      const index = Math.min(column.length - 1, Math.floor((row * column.length) / columnHeight));
       writePixel(raster, x, height - 1 - row, column.pixels[index]);
     }
   }

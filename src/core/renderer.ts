@@ -2,7 +2,14 @@ import { roundHalfEven } from './num';
 import { createRaster, fillRectInclusive } from './raster';
 import type { Color, Item, Raster, Shape } from './types';
 
-export const SHAPES: readonly Shape[] = ['bars', 'squares', 'lines', 'rectangle', 'nested', 'mondrian'];
+export const SHAPES: readonly Shape[] = [
+  'bars',
+  'squares',
+  'lines',
+  'rectangle',
+  'nested',
+  'mondrian',
+];
 
 /**
  * Split `size` pixels across `counts` proportionally, summing exactly.
@@ -10,10 +17,7 @@ export const SHAPES: readonly Shape[] = ['bars', 'squares', 'lines', 'rectangle'
  * Largest-remainder method: floor every exact share, then hand the leftover
  * pixels to the largest fractional parts (ties broken by index).
  */
-export function proportionalAllocation(
-  counts: readonly number[],
-  size: number,
-): number[] {
+export function proportionalAllocation(counts: readonly number[], size: number): number[] {
   const total = counts.reduce((sum, count) => sum + count, 0);
   if (total <= 0) return counts.map(() => 0);
 
@@ -106,11 +110,7 @@ function drawShape(
  * every area exactly; when space permits, every target of at least one pixel
  * keeps a visible frame.
  */
-function nestedSides(
-  counts: readonly number[],
-  width: number,
-  height: number,
-): number[] {
+function nestedSides(counts: readonly number[], width: number, height: number): number[] {
   const total = counts.reduce((sum, count) => sum + count, 0);
   if (total <= 0) return counts.map(() => 0);
 
@@ -131,12 +131,8 @@ function nestedSides(
     const idealGrowth = Math.sqrt(innerSide * innerSide + target) - innerSide;
     const lowerGrowth = Math.max(0, Math.floor(idealGrowth));
     const upperGrowth = lowerGrowth + 1;
-    const lowerError = Math.abs(
-      2 * innerSide * lowerGrowth + lowerGrowth * lowerGrowth - target,
-    );
-    const upperError = Math.abs(
-      2 * innerSide * upperGrowth + upperGrowth * upperGrowth - target,
-    );
+    const lowerError = Math.abs(2 * innerSide * lowerGrowth + lowerGrowth * lowerGrowth - target);
+    const upperError = Math.abs(2 * innerSide * upperGrowth + upperGrowth * upperGrowth - target);
     const growth = upperError < lowerError ? upperGrowth : lowerGrowth;
     const desiredSide = innerSide + growth;
 
@@ -158,7 +154,11 @@ function renderNested(
   width: number,
   height: number,
 ): void {
-  const sides = nestedSides(ordered.map(([, count]) => count), width, height);
+  const sides = nestedSides(
+    ordered.map(([, count]) => count),
+    width,
+    height,
+  );
   for (let i = 0; i < ordered.length; i++) {
     const [color] = ordered[i];
     const side = sides[i];
@@ -173,11 +173,7 @@ function mondrianRandom(
   width: number,
   height: number,
 ): () => number {
-  let seed = (
-    Math.imul(width, 73856093) ^
-    Math.imul(height, 19349663) ^
-    0x9e3779b9
-  ) >>> 0;
+  let seed = (Math.imul(width, 73856093) ^ Math.imul(height, 19349663) ^ 0x9e3779b9) >>> 0;
   for (const [color, count] of ordered) {
     for (const channel of color) seed = Math.imul(seed ^ channel, 16777619);
     seed = Math.imul(seed ^ count, 16777619);
@@ -239,10 +235,7 @@ function layoutMondrianCell(
 
     for (let index = 1; index < entries.length; index++) {
       const minCut = Math.max(1, Math.ceil(index / cross));
-      const maxCut = Math.min(
-        length - 1,
-        length - Math.ceil((entries.length - index) / cross),
-      );
+      const maxCut = Math.min(length - 1, length - Math.ceil((entries.length - index) / cross));
       if (minCut > maxCut) continue;
 
       const idealCut = Math.round((length * prefix[index]) / total);

@@ -20,12 +20,7 @@ function pixel(raster: Raster, x: number, y: number): number[] {
 
 describe('renderHueSpectrum', () => {
   it('places pixels by continuous hue position', () => {
-    const raster = renderHueSpectrum(
-      rgb([255, 0, 0], [0, 255, 0], [0, 0, 255]),
-      'histogram',
-      6,
-      2,
-    );
+    const raster = renderHueSpectrum(rgb([255, 0, 0], [0, 255, 0], [0, 0, 255]), 'histogram', 6, 2);
 
     expect(pixel(raster, 0, 0)).toEqual([255, 0, 0, 255]);
     expect(pixel(raster, 0, 1)).toEqual([255, 0, 0, 255]);
@@ -42,12 +37,7 @@ describe('renderHueSpectrum', () => {
   });
 
   it('normalizes column heights by the collected pixel counts', () => {
-    const raster = renderHueSpectrum(
-      rgb([255, 0, 0], [255, 0, 0], [0, 255, 0]),
-      'histogram',
-      3,
-      4,
-    );
+    const raster = renderHueSpectrum(rgb([255, 0, 0], [255, 0, 0], [0, 255, 0]), 'histogram', 3, 4);
 
     for (let y = 0; y < 4; y++) {
       expect(pixel(raster, 0, y)).toEqual([255, 0, 0, 255]);
@@ -59,12 +49,7 @@ describe('renderHueSpectrum', () => {
   });
 
   it('collects achromatic pixels in a separate luminance strip', () => {
-    const raster = renderHueSpectrum(
-      rgb([255, 0, 0], [128, 128, 128]),
-      'histogram',
-      10,
-      2,
-    );
+    const raster = renderHueSpectrum(rgb([255, 0, 0], [128, 128, 128]), 'histogram', 10, 2);
 
     expect(pixel(raster, 0, 0)).toEqual([255, 0, 0, 255]);
     expect(pixel(raster, 8, 0)).toEqual([255, 255, 255, 255]);
@@ -73,12 +58,7 @@ describe('renderHueSpectrum', () => {
   });
 
   it('handles a one-pixel-wide mixed image without dropping pixels', () => {
-    const raster = renderHueSpectrum(
-      rgb([255, 0, 0], [128, 128, 128]),
-      'histogram',
-      1,
-      2,
-    );
+    const raster = renderHueSpectrum(rgb([255, 0, 0], [128, 128, 128]), 'histogram', 1, 2);
 
     expect(pixel(raster, 0, 0)).toEqual([128, 128, 128, 255]);
     expect(pixel(raster, 0, 1)).toEqual([255, 0, 0, 255]);
@@ -158,7 +138,11 @@ describe('renderHueSpectrum', () => {
       let area = 0;
       for (let y = 0; y < raster.height; y++) {
         for (let x = 0; x < raster.width; x++) {
-          if (pixel(raster, x, y).slice(0, 3).every((channel, i) => channel === color[i])) {
+          if (
+            pixel(raster, x, y)
+              .slice(0, 3)
+              .every((channel, i) => channel === color[i])
+          ) {
             area++;
           }
         }
@@ -166,9 +150,7 @@ describe('renderHueSpectrum', () => {
       return area;
     });
     const total = counts.reduce((sum, count) => sum + count, 0);
-    const errors = areas.map((area, index) =>
-      Math.abs(area - (counts[index] * 400) / total),
-    );
+    const errors = areas.map((area, index) => Math.abs(area - (counts[index] * 400) / total));
 
     for (const error of errors) expect(error).toBeLessThanOrEqual(20);
     expect(errors.reduce((sum, error) => sum + error, 0)).toBeLessThanOrEqual(70);
@@ -234,7 +216,11 @@ describe('renderHueSpectrum', () => {
     };
     const calls: Array<[number, number]> = [];
     renderHueSpectrum(image, 'histogram', 2, 4, (done, total) => calls.push([done, total]));
-    expect(calls).toEqual([[64, 130], [128, 130], [130, 130]]);
+    expect(calls).toEqual([
+      [64, 130],
+      [128, 130],
+      [130, 130],
+    ]);
 
     const emptyImage: RgbImage = { width: 4, height: 0, data: new Uint8Array() };
     for (const shape of SPECTRUM_SHAPES) {
@@ -246,18 +232,12 @@ describe('renderHueSpectrum', () => {
   });
 
   it('validates image, shape, and output dimensions', () => {
-    expect(() => renderHueSpectrum(
-      { width: 2, height: 2, data: new Uint8Array(4) },
-      'histogram',
-      2,
-      2,
-    )).toThrow(/HxWx3/);
+    expect(() =>
+      renderHueSpectrum({ width: 2, height: 2, data: new Uint8Array(4) }, 'histogram', 2, 2),
+    ).toThrow(/HxWx3/);
     expect(() => renderHueSpectrum(rgb([0, 0, 0]), 'histogram', 0, 2)).toThrow(/positive/);
-    expect(() => renderHueSpectrum(
-      rgb([0, 0, 0]),
-      'nested' as SpectrumShape,
-      2,
-      2,
-    )).toThrow(/shape/);
+    expect(() => renderHueSpectrum(rgb([0, 0, 0]), 'nested' as SpectrumShape, 2, 2)).toThrow(
+      /shape/,
+    );
   });
 });

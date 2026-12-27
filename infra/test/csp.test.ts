@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { CSP_ENFORCEMENT, CSP_HEADER_NAME, CSP_POLICY, SECURITY_HEADERS, cspHeaderName } from '../lib/csp.js';
+import {
+  CSP_ENFORCEMENT,
+  CSP_HEADER_NAME,
+  CSP_POLICY,
+  SECURITY_HEADERS,
+  cspHeaderName,
+} from '../lib/csp.js';
 
 describe('csp', () => {
   it('defaults to the report-only rollout stage', () => {

@@ -49,7 +49,11 @@ describe('bucketize', () => {
   });
 
   it('separates primary colors in hue mode', () => {
-    const image = rgb(...repeat([255, 0, 0], 4), ...repeat([0, 255, 0], 4), ...repeat([0, 0, 255], 4));
+    const image = rgb(
+      ...repeat([255, 0, 0], 4),
+      ...repeat([0, 255, 0], 4),
+      ...repeat([0, 0, 255], 4),
+    );
     const buckets = bucketize(image, 'hue', 3, 8);
     expect(buckets).toEqual(
       new Map([
@@ -127,13 +131,7 @@ describe('bucketize', () => {
   });
 
   it('splits achromatic pixels by average luminance', () => {
-    const image = rgb(
-      [50, 50, 50],
-      [50, 50, 50],
-      [200, 200, 200],
-      [200, 200, 200],
-      [255, 0, 0],
-    );
+    const image = rgb([50, 50, 50], [50, 50, 50], [200, 200, 200], [200, 200, 200], [255, 0, 0]);
     const buckets = bucketize(image, 'hue', 8, 8);
     // Average achromatic luminance is 125; 50 < 125 goes dark, 200 >= 125 goes light.
     expect(buckets.get(packColor([0, 0, 0]))).toBe(2);
@@ -143,8 +141,14 @@ describe('bucketize', () => {
 
   it('treats black and white as achromatic', () => {
     const image = fromRows([
-      [[255, 255, 255], [0, 0, 0]],
-      [[0, 0, 0], [0, 0, 0]],
+      [
+        [255, 255, 255],
+        [0, 0, 0],
+      ],
+      [
+        [0, 0, 0],
+        [0, 0, 0],
+      ],
     ]);
     expect([...bucketize(image, 'hue', 4, 8)]).toEqual([
       [packColor([0, 0, 0]), 3],
@@ -211,8 +215,12 @@ describe('bucketize', () => {
   });
 
   it('rejects a bad image shape', () => {
-    expect(() => bucketize({ width: 2, height: 2, data: new Uint8Array(4) }, 'hue', 8, 8)).toThrow();
-    expect(() => bucketize({ width: -1, height: 1, data: new Uint8Array(3) }, 'hue', 8, 8)).toThrow();
+    expect(() =>
+      bucketize({ width: 2, height: 2, data: new Uint8Array(4) }, 'hue', 8, 8),
+    ).toThrow();
+    expect(() =>
+      bucketize({ width: -1, height: 1, data: new Uint8Array(3) }, 'hue', 8, 8),
+    ).toThrow();
   });
 });
 

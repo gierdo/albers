@@ -19,7 +19,8 @@ interface Manifest {
 
 const FIXTURES = fileURLToPath(new URL('../fixtures/', import.meta.url));
 const MANIFEST = JSON.parse(readFileSync(`${FIXTURES}manifest.json`, 'utf8')) as Manifest;
-const PREVIEW = /^(.+)\.(hue|brightness|hue_brightness)\.(\d+)\.(bars|squares|lines|rectangle)\.png$/;
+const PREVIEW =
+  /^(.+)\.(hue|brightness|hue_brightness)\.(\d+)\.(bars|squares|lines|rectangle)\.png$/;
 
 interface Preview {
   path: string;
@@ -69,10 +70,7 @@ describe('renderer parity', () => {
       );
       const expected = PNG.sync.read(readFileSync(`${FIXTURES}${preview.path}`));
 
-      if (
-        raster.width !== expected.width ||
-        raster.height !== expected.height
-      ) {
+      if (raster.width !== expected.width || raster.height !== expected.height) {
         failures.push(
           `${preview.path}: size ${raster.width}x${raster.height} != ${expected.width}x${expected.height}`,
         );

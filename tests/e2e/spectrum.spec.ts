@@ -4,7 +4,9 @@ import { fileURLToPath } from 'node:url';
 
 const FIXTURES = fileURLToPath(new URL('../fixtures/', import.meta.url));
 
-test('renders every hue spectrum shape and restores the bucket shape controls', async ({ page }) => {
+test('renders every hue spectrum shape and restores the bucket shape controls', async ({
+  page,
+}) => {
   await page.goto('/');
   await page.locator('input[type=file]').setInputFiles(join(FIXTURES, 'solid.png'));
 

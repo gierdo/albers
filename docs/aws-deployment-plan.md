@@ -69,13 +69,13 @@ A typed parser in `infra/lib/config.ts` (using `smol-toml`) runs before any
 construct is created and fails fast with a clear message. A missing file, a TOML
 parse error, unknown keys, wrong types and invalid values all stop synth.
 
-| Key | Type | Rule |
-|---|---|---|
-| `hosted_zone.name` | string | Valid DNS name; trailing dot optional and normalized; lowercase DNS labels |
-| `hosted_zone.id` | string | Matches `^Z[A-Z0-9]{10,32}$` |
-| `site.subdomain` | string | Single lowercase DNS label; the derived `domainName` is `<subdomain>.<name>` |
-| `site.enable_waf` | boolean | TOML boolean only; `false` is the default when absent |
-| `site.log_retention_days` | integer | Integer 1 to 365; default 30 |
+| Key                       | Type    | Rule                                                                         |
+| ------------------------- | ------- | ---------------------------------------------------------------------------- |
+| `hosted_zone.name`        | string  | Valid DNS name; trailing dot optional and normalized; lowercase DNS labels   |
+| `hosted_zone.id`          | string  | Matches `^Z[A-Z0-9]{10,32}$`                                                 |
+| `site.subdomain`          | string  | Single lowercase DNS label; the derived `domainName` is `<subdomain>.<name>` |
+| `site.enable_waf`         | boolean | TOML boolean only; `false` is the default when absent                        |
+| `site.log_retention_days` | integer | Integer 1 to 365; default 30                                                 |
 
 Missing or malformed values stop synth. The derived `domainName` is always
 `<subdomain>.<zoneName>` with the trailing dot removed from the zone name, so it
@@ -84,15 +84,15 @@ parser never relies on JavaScript truthiness.
 
 ## Components
 
-| Component | Configuration | Reason |
-|---|---|---|
-| S3 site bucket | Block Public Access on all four settings, `enforceSSL`, SSE-S3, versioning on, noncurrent versions expire after 30 days, `removalPolicy` RETAIN | No public read; cheap encryption that meets baseline; object history for recovery |
-| CloudFront distribution | Origin via Origin Access Control (OAC), `viewerProtocolPolicy` redirect-to-https, `minimumProtocolVersion` TLS_V1_2_2021, HTTP/2 and HTTP/3, `priceClass` PriceClass_100, default root object `index.html` | Bucket reachable only through CloudFront; lowest-cost edge tier covering NA and EU |
-| Cache policy | Managed `CachingOptimized` for hashed assets; `index.html` is served with `Cache-Control: no-cache` from the object metadata | Hashed assets cached long; entry page always revalidated |
-| Response headers policy | CSP (see below), HSTS (max-age 2 years, includeSubdomains, no preload), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` denying camera, microphone and geolocation | Security baseline at no extra cost |
-| ACM certificate | Single name `app.<zone>`, DNS validation against the existing zone, us-east-1 | Free public certificate, auto-renewing |
-| Route 53 records | A and AAAA alias `app.<zone>` to the distribution | No extra cost beyond the existing zone |
-| Access logs | CloudFront standard logging to a dedicated log bucket (Block Public Access, SSE-S3, ACL-compatible ownership, expiry per `logRetentionDays`) | Traceability; storage and request charges apply |
+| Component               | Configuration                                                                                                                                                                                                                                           | Reason                                                                             |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| S3 site bucket          | Block Public Access on all four settings, `enforceSSL`, SSE-S3, versioning on, noncurrent versions expire after 30 days, `removalPolicy` RETAIN                                                                                                         | No public read; cheap encryption that meets baseline; object history for recovery  |
+| CloudFront distribution | Origin via Origin Access Control (OAC), `viewerProtocolPolicy` redirect-to-https, `minimumProtocolVersion` TLS_V1_2_2021, HTTP/2 and HTTP/3, `priceClass` PriceClass_100, default root object `index.html`                                              | Bucket reachable only through CloudFront; lowest-cost edge tier covering NA and EU |
+| Cache policy            | Managed `CachingOptimized` for hashed assets; `index.html` is served with `Cache-Control: no-cache` from the object metadata                                                                                                                            | Hashed assets cached long; entry page always revalidated                           |
+| Response headers policy | CSP (see below), HSTS (max-age 2 years, includeSubdomains, no preload), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` denying camera, microphone and geolocation | Security baseline at no extra cost                                                 |
+| ACM certificate         | Single name `app.<zone>`, DNS validation against the existing zone, us-east-1                                                                                                                                                                           | Free public certificate, auto-renewing                                             |
+| Route 53 records        | A and AAAA alias `app.<zone>` to the distribution                                                                                                                                                                                                       | No extra cost beyond the existing zone                                             |
+| Access logs             | CloudFront standard logging to a dedicated log bucket (Block Public Access, SSE-S3, ACL-compatible ownership, expiry per `logRetentionDays`)                                                                                                            | Traceability; storage and request charges apply                                    |
 
 ### Two-pass deployment
 
@@ -227,7 +227,7 @@ Two roles are involved in every deployment and are scoped separately.
 2. CloudFormation execution role. The deploy role passes it to CloudFormation,
    and CloudFormation uses it to create, update and delete the stack's
    resources. It is set by `cdk bootstrap --cloudformation-execution-policies
-   <customer-managed-policy-arn>` and is the one that needs the lifecycle
+<customer-managed-policy-arn>` and is the one that needs the lifecycle
    permissions below. The bootstrap default (AdministratorAccess) is not used.
 
 Permissions required by the CloudFormation execution role. Every action needs

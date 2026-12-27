@@ -46,11 +46,7 @@ function compareBuckets(mode: Mode, a: Item, b: Item): number {
   const aPosition = markerPosition(a[0], mode);
   const bPosition = markerPosition(b[0], mode);
   if (aPosition.achromatic !== bPosition.achromatic) return aPosition.achromatic ? 1 : -1;
-  return (
-    aPosition.x - bPosition.x ||
-    aPosition.y - bPosition.y ||
-    compareRgb(a[0], b[0])
-  );
+  return aPosition.x - bPosition.x || aPosition.y - bPosition.y || compareRgb(a[0], b[0]);
 }
 
 function cssPosition(value: number): string {
@@ -75,8 +71,7 @@ function addBoundary(
 
 function addBoundaryLines(container: HTMLElement, options: RenderOptions): void {
   if (options.mode === 'hue_spectrum') return;
-  const verticalBins =
-    options.mode === 'brightness' ? options.brightnessBins : options.hueBins;
+  const verticalBins = options.mode === 'brightness' ? options.brightnessBins : options.hueBins;
   for (let index = 1; index < verticalBins; index++) {
     addBoundary(container, 'vertical', index / verticalBins);
   }
@@ -158,9 +153,8 @@ export function createStatBar(): StatBar {
   function setItems(items: readonly Item[], options: RenderOptions): void {
     const { mode } = options;
     updateMode(mode);
-    currentItems = mode === 'hue_spectrum'
-      ? []
-      : [...items].sort((a, b) => compareBuckets(mode, a, b));
+    currentItems =
+      mode === 'hue_spectrum' ? [] : [...items].sort((a, b) => compareBuckets(mode, a, b));
     buttons = new Map();
     spectrum.replaceChildren();
     achromatic.replaceChildren();

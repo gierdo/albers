@@ -155,7 +155,10 @@ async function main(): Promise<void> {
     if (!response) continue;
     check(response.status === 200, `${label}: expected 200, got ${response.status}`);
     const cacheControl = response.headers.get('cache-control') ?? '';
-    check(cacheControl.includes('no-cache'), `${label}: expected Cache-Control to contain no-cache, got "${cacheControl}"`);
+    check(
+      cacheControl.includes('no-cache'),
+      `${label}: expected Cache-Control to contain no-cache, got "${cacheControl}"`,
+    );
   }
 
   // 3. Referenced script and stylesheet assets are cached as immutable.
@@ -177,7 +180,10 @@ async function main(): Promise<void> {
     check(workerMatch !== null, `${mainScript}: no worker asset referenced`);
     if (workerMatch) {
       const workerUrl = new URL(workerMatch[0], new URL(mainScript, `${httpsOrigin}/`));
-      check(workerUrl.origin === new URL(httpsOrigin).origin, `worker: resolved outside the site origin (${workerUrl.toString()})`);
+      check(
+        workerUrl.origin === new URL(httpsOrigin).origin,
+        `worker: resolved outside the site origin (${workerUrl.toString()})`,
+      );
       await checkImmutableAsset(httpsOrigin, `${workerUrl.pathname}${workerUrl.search}`);
     }
   }
@@ -202,7 +208,10 @@ async function main(): Promise<void> {
     );
     const contentType = missing.headers.get('content-type') ?? '';
     const body = await missing.text();
-    check(!contentType.includes('text/html'), `/assets/does-not-exist.js: returned HTML content type "${contentType}"`);
+    check(
+      !contentType.includes('text/html'),
+      `/assets/does-not-exist.js: returned HTML content type "${contentType}"`,
+    );
     check(!/^\s*<(!doctype|html)/i.test(body), '/assets/does-not-exist.js: returned an HTML body');
   }
 
