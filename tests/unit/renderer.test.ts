@@ -252,55 +252,45 @@ describe('render', () => {
     expect(visible.size).toBe(expected.size);
   });
 
-  it('mondrian: fills the canvas with exact proportional areas reproducibly', () => {
+  it('mondrian: retains bucket colors in a reproducible divided composition', () => {
     const items: Item[] = [
       [[200, 0, 0], 50],
-      [[0, 200, 0], 30],
-      [[0, 0, 200], 20],
+      [[0, 0, 200], 30],
+      [[200, 200, 0], 20],
+      [[0, 200, 0], 10],
+      [[200, 0, 200], 5],
     ];
-    const raster = render(items, 'mondrian', 10, 10);
-    let red = 0;
-    let green = 0;
-    let blue = 0;
-    let white = 0;
-    for (let y = 0; y < 10; y++) {
-      for (let x = 0; x < 10; x++) {
-        const p = pixel(raster, x, y);
-        if (p[0] === 200 && p[1] === 0) red++;
-        else if (p[1] === 200 && p[0] === 0) green++;
-        else if (p[2] === 200 && p[0] === 0) blue++;
-        else if (p[0] === 255 && p[1] === 255 && p[2] === 255) white++;
-      }
-    }
-
-    expect({ red, green, blue, white }).toEqual({
-      red: 50,
-      green: 30,
-      blue: 20,
-      white: 0,
-    });
-    expect(render(items, 'mondrian', 10, 10).data).toEqual(raster.data);
-  });
-
-  it('mondrian: allocates largest-remainder pixels to the tied buckets', () => {
-    const raster = render([
-      [[255, 0, 0], 1],
-      [[0, 255, 0], 1],
-      [[0, 0, 255], 1],
-    ], 'mondrian', 4, 1);
+    const raster = render(items, 'mondrian', 60, 40);
     const counts = new Map<number, number>();
-    for (let x = 0; x < 4; x++) {
-      const p = pixel(raster, x, 0);
-      const key = (p[0] << 16) | (p[1] << 8) | p[2];
+    for (let offset = 0; offset < raster.data.length; offset += 4) {
+      const key = (raster.data[offset] << 16)
+        | (raster.data[offset + 1] << 8)
+        | raster.data[offset + 2];
       counts.set(key, (counts.get(key) ?? 0) + 1);
     }
 
-    expect(counts.get(0x0000ff)).toBe(2);
-    expect(counts.get(0x00ff00)).toBe(1);
-    expect(counts.get(0xff0000)).toBe(1);
+    expect(counts.get(0x000000)).toBeGreaterThan(0);
+    for (const [color] of items) {
+      const key = (color[0] << 16) | (color[1] << 8) | color[2];
+      expect(counts.get(key)).toBeGreaterThan(0);
+    }
+    expect(render(items, 'mondrian', 60, 40).data).toEqual(raster.data);
   });
 
-  it('mondrian: tiles narrow and irregular canvases without gaps or area drift', () => {
+  it('mondrian: handles tied buckets on narrow canvases deterministically', () => {
+    const items: Item[] = [
+      [[255, 0, 0], 1],
+      [[0, 255, 0], 1],
+      [[0, 0, 255], 1],
+    ];
+    for (const [width, height] of [[4, 1], [1, 4], [2, 2]] as const) {
+      const raster = render(items, 'mondrian', width, height);
+      expect(raster.data).toHaveLength(width * height * 4);
+      expect(render(items, 'mondrian', width, height).data).toEqual(raster.data);
+    }
+  });
+
+  it('mondrian: handles narrow and irregular canvases with opaque palette pixels', () => {
     const palette = [
       [255, 0, 0],
       [0, 255, 0],
@@ -310,6 +300,10 @@ describe('render', () => {
       [0, 255, 255],
       [128, 64, 32],
     ] as const;
+    const allowed = new Set<number>([0x000000, 0xffffff]);
+    for (const color of palette) {
+      allowed.add((color[0] << 16) | (color[1] << 8) | color[2]);
+    }
     for (const [width, height] of [
       [1, 1], [1, 7], [7, 1], [2, 3], [3, 2], [5, 4], [17, 9],
     ] as const) {
@@ -320,18 +314,12 @@ describe('render', () => {
         Math.floor(area / itemCount) + (index < area % itemCount ? 1 : 0),
       ]);
       const raster = render(items, 'mondrian', width, height);
-      const counts = new Map<number, number>();
       for (let offset = 0; offset < raster.data.length; offset += 4) {
         const key = (raster.data[offset] << 16)
           | (raster.data[offset + 1] << 8)
           | raster.data[offset + 2];
-        counts.set(key, (counts.get(key) ?? 0) + 1);
-      }
-
-      expect(counts.get(0xffffff) ?? 0).toBe(0);
-      for (const [color, count] of items) {
-        const key = (color[0] << 16) | (color[1] << 8) | color[2];
-        expect(counts.get(key)).toBe(count);
+        expect(allowed.has(key)).toBe(true);
+        expect(raster.data[offset + 3]).toBe(255);
       }
     }
   });

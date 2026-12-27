@@ -193,112 +193,161 @@ function mondrianRandom(
   };
 }
 
-/** Check whether full-width strip rectangles can exactly fill one strip. */
-function stripFits(
-  thickness: number,
-  length: number,
-  remaining: readonly number[],
-  start: number,
-): boolean {
-  let index = start;
-  let offset = 0;
-  while (offset < length) {
-    while (index < remaining.length && remaining[index] === 0) index++;
-    if (index === remaining.length) return false;
+const MONDRIAN_BLACK: Color = [0, 0, 0];
 
-    const available = (length - offset) * thickness;
-    const count = remaining[index];
-    if (count >= available) return true;
-    if (count % thickness !== 0) return false;
-    offset += count / thickness;
-    index++;
-  }
-  return true;
+interface MondrianEntry {
+  color: Color;
+  weight: number;
 }
 
-/** Tile the canvas with deterministic pseudo-random rectangles of exact areas. */
+interface MondrianCell {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  color: Color;
+}
+
+/**
+ * Split a rectangle into weighted, asymmetric children. Every leaf retains at
+ * least one pixel when the canvas has enough pixels for the buckets.
+ */
+function layoutMondrianCell(
+  cell: Omit<MondrianCell, 'color'>,
+  entries: readonly MondrianEntry[],
+  random: () => number,
+  output: MondrianCell[],
+): void {
+  if (entries.length === 1) {
+    output.push({ ...cell, color: entries[0].color });
+    return;
+  }
+
+  const width = cell.x1 - cell.x0 + 1;
+  const height = cell.y1 - cell.y0 + 1;
+  const total = entries.reduce((sum, entry) => sum + entry.weight, 0);
+  const prefix = [0];
+  for (const entry of entries) prefix.push(prefix[prefix.length - 1] + entry.weight);
+  const target = total * (0.35 + random() * 0.3);
+  const preferVertical = width === height ? random() < 0.5 : width > height;
+  let best: { vertical: boolean; index: number; cut: number; score: number } | null = null;
+
+  for (const vertical of [preferVertical, !preferVertical]) {
+    const length = vertical ? width : height;
+    const cross = vertical ? height : width;
+    if (length < 2) continue;
+
+    for (let index = 1; index < entries.length; index++) {
+      const minCut = Math.max(1, Math.ceil(index / cross));
+      const maxCut = Math.min(
+        length - 1,
+        length - Math.ceil((entries.length - index) / cross),
+      );
+      if (minCut > maxCut) continue;
+
+      const idealCut = Math.round((length * prefix[index]) / total);
+      const cut = Math.min(maxCut, Math.max(minCut, idealCut));
+      const score =
+        Math.abs(prefix[index] - target) / total +
+        Math.abs(cut - idealCut) / length +
+        (vertical === preferVertical ? 0 : 0.02);
+      if (best === null || score < best.score) {
+        best = { vertical, index, cut, score };
+      }
+    }
+  }
+
+  if (best === null) {
+    // Degenerate integer geometry can only occur when there are too few pixels.
+    // Keep the renderer total by placing the remaining entries on unit pixels.
+    let offset = 0;
+    for (const entry of entries) {
+      const x = cell.x0 + (offset % width);
+      const y = cell.y0 + Math.floor(offset / width);
+      output.push({ x0: x, y0: y, x1: x, y1: y, color: entry.color });
+      offset++;
+    }
+    return;
+  }
+
+  const { vertical, index, cut } = best;
+  const left = entries.slice(0, index);
+  const right = entries.slice(index);
+  if (vertical) {
+    layoutMondrianCell(
+      { x0: cell.x0, y0: cell.y0, x1: cell.x0 + cut - 1, y1: cell.y1 },
+      left,
+      random,
+      output,
+    );
+    layoutMondrianCell(
+      { x0: cell.x0 + cut, y0: cell.y0, x1: cell.x1, y1: cell.y1 },
+      right,
+      random,
+      output,
+    );
+  } else {
+    layoutMondrianCell(
+      { x0: cell.x0, y0: cell.y0, x1: cell.x1, y1: cell.y0 + cut - 1 },
+      left,
+      random,
+      output,
+    );
+    layoutMondrianCell(
+      { x0: cell.x0, y0: cell.y0 + cut, x1: cell.x1, y1: cell.y1 },
+      right,
+      random,
+      output,
+    );
+  }
+}
+
+function drawMondrianOutline(
+  raster: Raster,
+  cell: Omit<MondrianCell, 'color'>,
+  thickness: number,
+): void {
+  const width = cell.x1 - cell.x0 + 1;
+  const height = cell.y1 - cell.y0 + 1;
+  if (width <= 2 || height <= 2) return;
+  const line = Math.min(thickness, Math.floor(Math.min(width, height) / 3));
+  if (line < 1) return;
+
+  fillRectInclusive(raster, cell.x0, cell.y0, cell.x1, cell.y0 + line - 1, MONDRIAN_BLACK);
+  fillRectInclusive(raster, cell.x0, cell.y1 - line + 1, cell.x1, cell.y1, MONDRIAN_BLACK);
+  fillRectInclusive(raster, cell.x0, cell.y0, cell.x0 + line - 1, cell.y1, MONDRIAN_BLACK);
+  fillRectInclusive(raster, cell.x1 - line + 1, cell.y0, cell.x1, cell.y1, MONDRIAN_BLACK);
+}
+
+/** Tile the canvas with a deterministic Mondrian-style weighted composition. */
 function renderMondrian(
   raster: Raster,
   ordered: readonly [Color, number][],
   width: number,
   height: number,
 ): void {
-  const colors = ordered.map(([color]) => color);
-  const remaining = proportionalAllocation(
+  const allocations = proportionalAllocation(
     ordered.map(([, count]) => count),
     width * height,
   );
+  const entries = ordered
+    .map(([color], index): MondrianEntry => ({
+      color,
+      weight: allocations[index],
+    }))
+    .filter((entry) => entry.weight > 0);
+  if (entries.length === 0) return;
+
   const random = mondrianRandom(ordered, width, height);
-
-  for (let i = colors.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [colors[i], colors[j]] = [colors[j], colors[i]];
-    [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
+  const cells: MondrianCell[] = [];
+  layoutMondrianCell({ x0: 0, y0: 0, x1: width - 1, y1: height - 1 }, entries, random, cells);
+  for (const cell of cells) {
+    fillRectInclusive(raster, cell.x0, cell.y0, cell.x1, cell.y1, cell.color);
   }
 
-  const transpose = random() < 0.5;
-  const span = transpose ? height : width;
-  const length = transpose ? width : height;
-  let stripStart = 0;
-  let itemIndex = 0;
-
-  while (stripStart < span) {
-    while (itemIndex < remaining.length && remaining[itemIndex] === 0) itemIndex++;
-    if (itemIndex === remaining.length) return;
-
-    const maxThickness = span - stripStart;
-    let thickness = 1;
-    for (let attempt = 0; attempt < 12; attempt++) {
-      const candidate = 1 + Math.floor(random() * maxThickness);
-      if (stripFits(candidate, length, remaining, itemIndex)) {
-        thickness = candidate;
-        break;
-      }
-    }
-
-    let offset = 0;
-    while (offset < length) {
-      while (itemIndex < remaining.length && remaining[itemIndex] === 0) itemIndex++;
-      if (itemIndex === remaining.length) {
-        throw new Error('mondrian layout exhausted buckets before filling the canvas');
-      }
-
-      const available = (length - offset) * thickness;
-      const count = remaining[itemIndex];
-      const fillsStrip = count >= available;
-      const rectLength = fillsStrip ? length - offset : count / thickness;
-      const color = colors[itemIndex];
-      if (transpose) {
-        fillRectInclusive(
-          raster,
-          offset,
-          stripStart,
-          offset + rectLength - 1,
-          stripStart + thickness - 1,
-          color,
-        );
-      } else {
-        fillRectInclusive(
-          raster,
-          stripStart,
-          offset,
-          stripStart + thickness - 1,
-          offset + rectLength - 1,
-          color,
-        );
-      }
-
-      if (fillsStrip) {
-        remaining[itemIndex] -= available;
-        offset = length;
-      } else {
-        remaining[itemIndex] = 0;
-        offset += rectLength;
-        itemIndex++;
-      }
-    }
-    stripStart += thickness;
-  }
+  const thickness = Math.max(1, Math.min(4, Math.round(Math.min(width, height) / 64)));
+  for (const cell of cells) drawMondrianOutline(raster, cell, thickness);
+  drawMondrianOutline(raster, { x0: 0, y0: 0, x1: width - 1, y1: height - 1 }, thickness);
 }
 
 /**
@@ -307,8 +356,9 @@ function renderMondrian(
  * `rectangle` draws full-height vertical stripes whose widths are proportional
  * to the bucket counts and sum to `width`. `nested` draws concentric centered
  * squares where each bucket's visible area approximates its scaled count.
- * `mondrian` tiles the canvas with deterministic pseudo-random rectangles whose
- * areas exactly match largest-remainder allocations. Every other shape occupies
+ * `mondrian` uses weighted asymmetric rectangles with the original bucket
+ * colors and black dividers. Bucket counts determine the layout weights;
+ * dividers make the visible color areas approximate. Every other shape occupies
  * one grid cell, sized by the bucket's count relative to the largest bucket.
  */
 export function render(

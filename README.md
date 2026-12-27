@@ -75,10 +75,10 @@ pnpm test:e2e   # Playwright browser smoke test
      permits, buckets targeting at least one pixel keep a visible frame;
      smaller targets may collapse under integer rounding. The smallest bucket
      appears as a full square at the center.
-   - *Mondrian*: a reproducible pseudo-random tiling of rectangles. Every bucket
-     receives exactly its largest-remainder share of the canvas pixels and may
-     occupy multiple rectangles. The same items and canvas size produce the same
-     layout.
+   - *Mondrian*: a reproducible composition of asymmetric rectangles weighted by
+     bucket counts. Every block retains its bucket's RGB color. Heavy black
+     dividers overlay the blocks, so visible color areas are approximate. The
+     same items and canvas size produce the same layout.
 
    Hue Spectrum mode offers:
 
@@ -193,10 +193,10 @@ For the three bucket modes:
    above average is white. Buckets whose rounded colors collide are merged.
 3. **Aggregate and render.** Buckets are sorted by pixel count, largest first,
    with color as the tie-breaker, then drawn as the chosen shape on a white
-   background. Mondrian allocates exact canvas-area shares by largest remainder,
-   shuffles the buckets with a seeded generator, and tiles the canvas with
-   full-width strip rectangles. Strip widths and orientation are pseudo-random,
-   while bucket areas remain exact and reproducible.
+   background. Mondrian allocates canvas-area weights by largest remainder, then
+   recursively splits the canvas into asymmetric rectangles. It retains the
+   bucket colors and overlays black dividers. The seeded layout is reproducible;
+   dividers make visible color areas approximate rather than exact.
 
 Tuning constants live in the modules that own them:
 
