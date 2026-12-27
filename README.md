@@ -7,7 +7,9 @@ picture as bucket shapes or continuous hue layouts.
 This repository holds a fully client-side web app written in TypeScript
 (Vite, no backend).
 
-Try it out [here](https://albers.astounding.technology/).
+Open the [live Albers app](https://albers.astounding.technology/).
+
+![Albers showing a source photo and a nested hue-sorted result](docs/images/app-overview.png)
 
 ## Requirements
 
@@ -115,6 +117,36 @@ pnpm test:e2e   # Playwright browser smoke test
 
 The preview is scaled to fit its panel and keeps its aspect ratio. A progress
 bar reports how far the grouping has got.
+
+## Examples
+
+Download [the example source image](docs/images/example-source.jpg), load it with
+**Open Image...**, and apply the settings below. All bucket examples use the
+default 8 bins. Hue Spectrum hides the bin sliders because it is continuous.
+
+### Nested hue buckets
+
+**Grouping:** Hue. **Shape:** Nested.
+
+![Nested hue buckets](docs/images/hue-nested.png)
+
+### Mondrian hue and brightness buckets
+
+**Grouping:** Hue + Brightness. **Shape:** Mondrian.
+
+![Mondrian hue and brightness buckets](docs/images/hue-brightness-mondrian.png)
+
+### Brightness rectangles
+
+**Grouping:** Brightness. **Shape:** Rectangles.
+
+![Brightness rectangles](docs/images/brightness-rectangles.png)
+
+### Continuous hue swirl
+
+**Grouping:** Hue Spectrum. **Shape:** Swirl.
+
+![Continuous hue swirl](docs/images/hue-spectrum-swirl.png)
 
 ## How the sorting works
 
