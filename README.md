@@ -7,6 +7,8 @@ picture as bucket shapes or continuous hue layouts.
 This repository holds a fully client-side web app written in TypeScript
 (Vite, no backend).
 
+Try it out [here](https://albers.astounding.technology/).
+
 ## Requirements
 
 - Node.js 22 or newer
