@@ -128,6 +128,9 @@ Download [the example source image](docs/images/example-source.jpg), load it wit
 **Open Image...**, and apply the settings below. All bucket examples use the
 default 8 bins. Hue Spectrum hides the bin sliders because it is continuous.
 
+Source artwork: [Théophile Alexandre Steinlen, _Tournée du Chat Noir_ (1896)](https://commons.wikimedia.org/wiki/File:Th%C3%A9ophile_Alexandre_Steinlen_-_Tourn%C3%A9e_du_Chat_Noir_-_Google_Art_Project.jpg),
+public domain via Wikimedia Commons.
+
 ### Nested hue buckets
 
 **Grouping:** Hue. **Shape:** Nested.
